@@ -1,0 +1,1352 @@
+openapi: 3.1.0
+info:
+  title: SET 多租户进销存 SaaS API 契约（S0 + S1）
+  version: 1.0.0-s1
+  description: |
+    Contract-First 接口唯一事实源（覆盖 S0 步行骨架 + S1 系统管理/基础档案/期初初始化/草稿回收站）。
+    关键工程约束：
+    1. 所有 64 位雪花 ID 与 DECIMAL 金额/数量/单价均以 string 序列化，杜绝前端 JS 浮点与大整数精度丢失。
+    2. 严禁前端传入 tenantId / bookId；服务端一律从 Spring Session (HttpOnly Cookie) 解析可信上下文。
+    3. 所有状态变更、过账、反审核、期初启用接口强制要求请求头 `Idempotency-Key` (UUID)。
+    4. 业务日期 `bizDate` 统一 ISO `YYYY-MM-DD`；时间戳统一 UTC ISO-8601。
+
+servers:
+  - url: /api/v1
+    description: 同域反向代理（本地 Vite proxy / 生产 Nginx）
+
+security:
+  - sessionCookie: []
+
+tags:
+  - name: Auth
+    description: 认证会话与当前上下文（S0）
+  - name: Platform
+    description: SaaS 平台租户开通与配额（S0，仅平台运营角色）
+  - name: SystemConfig
+    description: 选项、审核、模板、编码、枚举、安全登录（S1）
+  - name: Permissions
+    description: 角色、成员授权与六类权限查询（S0/S1）
+  - name: OpeningBalance
+    description: 三类期初录入、导入、试算与正式启用（S1）
+  - name: PeriodLock
+    description: 日结/月结业务锁账与反锁账（S1/S4）
+  - name: AuditAndRecycle
+    description: 系统操作日志与草稿回收站（S0/S1）
+  - name: MasterData
+    description: 部门员工、仓库、单位、商品、往来单位、结算账户（S0/S1）
+  - name: OtherStockIn
+    description: S0 步行骨架首张真实业务单（其他入库单 INV-02）
+
+paths:
+  # ==================== 1. Auth & Session (S0) ====================
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 用户登录（校验密码强度策略、失败锁定与安全登录时间窗）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password, tenantCode]
+              properties:
+                tenantCode: { type: string, example: XCTR }
+                username: { type: string, example: "13800138000" }
+                password: { type: string, format: password }
+      responses:
+        "200":
+          description: 登录成功，下发 HttpOnly Spring Session Cookie
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseCurrentUser" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: 退出登录并销毁当前 Session
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: 获取当前登录用户、租户/账套状态、功能权限码与敏感字段可见性
+      responses:
+        "200":
+          description: 当前上下文（前端按此过滤菜单与脱敏展示；后端仍强制鉴权）
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseCurrentUser" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /auth/sessions/{memberId}/kick:
+    post:
+      tags: [Auth]
+      summary: 管理员强制踢出指定成员全部在线会话（SYS-09）
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  # ==================== 2. Platform Tenant Ops (S0) ====================
+  /platform/tenants:
+    post:
+      tags: [Platform]
+      summary: 开通新企业租户并初始化默认账套与种子配置（PLT-01）
+      parameters:
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenantCode, tenantName, ownerUsername, ownerDisplayName, ownerPassword, maxSeats, expireAt]
+              properties:
+                tenantCode: { type: string }
+                tenantName: { type: string }
+                taxpayerType: { type: string, enum: [GENERAL, SMALL], default: GENERAL }
+                maxSeats: { type: integer, minimum: 1 }
+                expireAt: { type: string, format: date-time }
+                ownerUsername: { type: string }
+                ownerDisplayName: { type: string }
+                ownerPassword: { type: string, minLength: 8 }
+      responses:
+        "200":
+          description: 返回新租户与默认账套信息
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericMap" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  # ==================== 3. System Config (S1) ====================
+  /system/options:
+    get:
+      tags: [SystemConfig]
+      summary: 查询当前账套七大分组选项（SYS-01）
+      parameters:
+        - { name: group, in: query, schema: { type: string, enum: [MARKETING, PURCHASE, SALES, INVENTORY, FINANCE, GENERAL, SECURITY] } }
+        - { name: keyword, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: 选项列表（含 isFrozen 标记）
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseOptionList" }
+    put:
+      tags: [SystemConfig]
+      summary: 批量保存选项（冻结项修改返回 422 ERR_OPTION_LOCKED_AFTER_INIT）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [optionKey, optionValue, version]
+                    properties:
+                      optionKey: { type: string }
+                      optionValue: { type: string }
+                      version: { type: integer }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/audit-settings:
+    get:
+      tags: [SystemConfig]
+      summary: 查询各单据类型审核开关矩阵（SYS-02）
+      responses:
+        "200":
+          description: 审核配置列表
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericList" }
+    put:
+      tags: [SystemConfig]
+      summary: 更新审核开关（从有审切无审时存在未审单返回 422 ERR_PENDING_AUDIT_EXISTS）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [docType, auditEnabled, version]
+                    properties:
+                      docType: { type: string }
+                      auditEnabled: { type: boolean }
+                      version: { type: integer }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/doc-templates/{docType}:
+    get:
+      tags: [SystemConfig]
+      summary: 获取指定单据最新生效模板元数据（SYS-10｜前端动态渲染与后端校验共用）
+      parameters:
+        - { name: docType, in: path, required: true, schema: { type: string, example: PUR_RECEIPT } }
+        - { name: templateVersion, in: query, description: 查看历史单据可按需查指定版本, schema: { type: integer } }
+      responses:
+        "200":
+          description: 模板版本与表头/表体/表尾字段定义
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseDocTemplate" }
+    put:
+      tags: [SystemConfig]
+      summary: 保存新版本单据模板（核心字段不可取消显示/必填，否则 422 ERR_CORE_FIELD_PROTECTED）
+      parameters:
+        - { name: docType, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocTemplateSaveRequest" }
+      responses:
+        "200":
+          description: 返回递增后的最新模板版本
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseDocTemplate" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/code-rules:
+    get:
+      tags: [SystemConfig]
+      summary: 查询单据与档案编码规则（SYS-19/SYS-20）
+      parameters:
+        - { name: targetCategory, in: query, schema: { type: string, enum: [DOCUMENT, MASTER] } }
+      responses:
+        "200":
+          description: 规则列表（含实时示例预览）
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericList" }
+    put:
+      tags: [SystemConfig]
+      summary: 更新某类单据或档案编码规则（首版 autoFillGap 固定 false）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CodeRuleUpdateRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/enums:
+    get:
+      tags: [SystemConfig]
+      summary: 查询枚举类型及枚举值（SYS-22）
+      parameters:
+        - { name: typeCode, in: query, schema: { type: string } }
+        - { name: includeDisabled, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: 枚举列表
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericList" }
+    post:
+      tags: [SystemConfig]
+      summary: 新增枚举值
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [typeCode, itemCode, itemName]
+              properties:
+                typeCode: { type: string }
+                itemCode: { type: string }
+                itemName: { type: string }
+                sortOrder: { type: integer, default: 0 }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /system/enums/{id}/disable:
+    post:
+      tags: [SystemConfig]
+      summary: 停用枚举值（已引用枚举仅可停用，不提供物理删除）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  /system/security-login:
+    get:
+      tags: [SystemConfig]
+      summary: 获取租户安全登录时间窗与会话超时配置（SYS-09）
+      responses:
+        "200":
+          description: 安全登录配置
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericMap" }
+    put:
+      tags: [SystemConfig]
+      summary: 更新安全登录时间窗与会话超时
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenericMap" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  # ==================== 4. Permissions (S0/S1) ====================
+  /system/roles:
+    get:
+      tags: [Permissions]
+      summary: 角色列表（含老板/销售/库管/财务/采购/审计预置角色，SYS-05）
+      responses:
+        "200":
+          description: 角色列表
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericList" }
+    post:
+      tags: [Permissions]
+      summary: 新增自定义角色
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roleCode, roleName, permCodes]
+              properties:
+                roleCode: { type: string }
+                roleName: { type: string }
+                permCodes: { type: array, items: { type: string } }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  /system/roles/{id}:
+    put:
+      tags: [Permissions]
+      summary: 修改角色功能/数据/字段权限（老板角色不可修改；改后立即清 Redis 缓存）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RolePermissionUpdateRequest" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/members/{memberId}/roles:
+    put:
+      tags: [Permissions]
+      summary: 调整成员角色（禁止撤销企业最后一个老板，即时失效权限缓存）
+      parameters:
+        - { name: memberId, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roleIds]
+              properties:
+                roleIds:
+                  type: array
+                  items: { $ref: "#/components/schemas/SnowflakeId" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/permissions/query:
+    get:
+      tags: [Permissions]
+      summary: 六类权限查询（SYS-06：按用户/角色 × 功能/数据/字段反查）
+      parameters:
+        - { name: subjectType, in: query, required: true, schema: { type: string, enum: [MEMBER, ROLE] } }
+        - { name: subjectId, in: query, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+        - { name: dimension, in: query, required: true, schema: { type: string, enum: [FUNCTION, DATA, FIELD] } }
+        - { name: moduleCode, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: 生效权限明细
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericMap" }
+
+  # ==================== 5. Opening Balance Init (S1) ====================
+  /system/init/inventory:
+    get:
+      tags: [OpeningBalance]
+      summary: 查询库存期初草稿列表（SYS-27）
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+        - { name: warehouseId, in: query, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200": { $ref: "#/components/responses/PageOk" }
+    post:
+      tags: [OpeningBalance]
+      summary: 新增或覆盖库存期初行（账套已启用返回 422 ERR_BOOK_ALREADY_ENABLED）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [warehouseId, skuId, initQty, unitCost]
+              properties:
+                warehouseId: { $ref: "#/components/schemas/SnowflakeId" }
+                skuId: { $ref: "#/components/schemas/SnowflakeId" }
+                initQty: { $ref: "#/components/schemas/DecimalQty" }
+                unitCost: { $ref: "#/components/schemas/DecimalPrice" }
+                remark: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/init/partner:
+    get:
+      tags: [OpeningBalance]
+      summary: 查询往来期初草稿列表（SYS-26）
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200": { $ref: "#/components/responses/PageOk" }
+    post:
+      tags: [OpeningBalance]
+      summary: 新增或覆盖往来期初行
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [partnerId, direction, initAmount]
+              properties:
+                partnerId: { $ref: "#/components/schemas/SnowflakeId" }
+                direction: { type: string, enum: [AR, PRE_AR, AP, PRE_AP] }
+                initAmount: { $ref: "#/components/schemas/DecimalAmount" }
+                remark: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/init/cash:
+    get:
+      tags: [OpeningBalance]
+      summary: 查询现金银行期初草稿列表（SYS-28）
+      responses:
+        "200":
+          description: 资金期初列表
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericList" }
+    post:
+      tags: [OpeningBalance]
+      summary: 新增或覆盖现金银行期初行
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accountId, initBalance]
+              properties:
+                accountId: { $ref: "#/components/schemas/SnowflakeId" }
+                initBalance: { $ref: "#/components/schemas/DecimalAmount" }
+                remark: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/init/import/{initType}:
+    post:
+      tags: [OpeningBalance]
+      summary: Excel 批量导入期初（Apache POI 全量预校验；任一行错整批拒并返回行错）
+      parameters:
+        - { name: initType, in: path, required: true, schema: { type: string, enum: [INVENTORY, PARTNER, CASH] } }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "200":
+          description: 导入成功统计
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericMap" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/init/trial-balance:
+    get:
+      tags: [OpeningBalance]
+      summary: 获取三类期初试算汇总卡片（总数量/总库存成本/应收预收应付预付/资金总额）
+      responses:
+        "200":
+          description: 期初试算汇总
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseInitTrialBalance" }
+
+  /system/init/enable:
+    post:
+      tags: [OpeningBalance]
+      summary: 期初「正式启用」（单事务落账本 + 锁 init_cutoff_date + 冻结关键选项）
+      parameters:
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [initCutoffDate]
+              properties:
+                initCutoffDate:
+                  type: string
+                  format: date
+                  description: 期初余额截止日（如 2026-11-30，次日 2026-12-01 起正式记账）
+                  example: "2026-11-30"
+      responses:
+        "200":
+          description: 启用成功，返回 bookStartDate 与 lockedUntilDate
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericMap" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  # ==================== 6. Period Lock (S1/S4) ====================
+  /system/period-locks/day:
+    post:
+      tags: [PeriodLock]
+      summary: 执行日结锁账（SYS-24｜排除订单与分量盘点；可选自动生成零数量尾差成本调整单）
+      parameters:
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetDate]
+              properties:
+                targetDate: { type: string, format: date }
+                autoAdjustZeroQtyCost: { type: boolean, default: true }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/period-locks/month:
+    post:
+      tags: [PeriodLock]
+      summary: 执行月结锁账（SYS-25｜推进至自然月末，校验期间无未生效单据）
+      parameters:
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [yearMonth]
+              properties:
+                yearMonth: { type: string, pattern: "^\\d{4}-\\d{2}$", example: "2026-12" }
+                autoAdjustZeroQtyCost: { type: boolean, default: true }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /system/period-locks/unlock:
+    post:
+      tags: [PeriodLock]
+      summary: 反锁账（仅 system:period:unlock；原因须 >=10 字；写高危审计）
+      parameters:
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 10 }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  # ==================== 7. Audit Log & Draft Recycle Bin ====================
+  /system/audit-logs:
+    get:
+      tags: [AuditAndRecycle]
+      summary: 分页查询系统操作日志（SYS-32｜只读，无删改接口）
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+        - { name: moduleCode, in: query, schema: { type: string } }
+        - { name: resourceNo, in: query, schema: { type: string } }
+        - { name: operatorId, in: query, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+        - { name: startTime, in: query, schema: { type: string, format: date-time } }
+        - { name: endTime, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200": { $ref: "#/components/responses/PageOk" }
+
+  /recycle-bin:
+    get:
+      tags: [AuditAndRecycle]
+      summary: 查询单据草稿回收站（SYS-34｜仅近180天 DRAFT 单据）
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+        - { name: moduleCode, in: query, schema: { type: string } }
+        - { name: docType, in: query, schema: { type: string } }
+      responses:
+        "200": { $ref: "#/components/responses/PageOk" }
+
+  /recycle-bin/{id}/restore:
+    post:
+      tags: [AuditAndRecycle]
+      summary: 从回收站恢复草稿单（恢复后保留原单号与明细）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /recycle-bin/{id}/purge:
+    delete:
+      tags: [AuditAndRecycle]
+      summary: 彻底清除回收站中的草稿单（仅限 DRAFT 且已进回收站）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  # ==================== 8. Master Data (S0: /skus; S1: Full) ====================
+  /skus:
+    get:
+      tags: [MasterData]
+      summary: 商品档案分页查询（支持编码/名称/条码全模糊；无成本权限自动脱敏进价）
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+        - { name: keyword, in: query, schema: { type: string } }
+        - { name: categoryId, in: query, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+        - { name: status, in: query, schema: { type: string, enum: [ENABLED, DISABLED] } }
+      responses:
+        "200": { $ref: "#/components/responses/PageOk" }
+    post:
+      tags: [MasterData]
+      summary: 新增商品（自动编码模式下可不传 skuCode，由 sys_code_sequence 分配）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SkuCreateRequest" }
+      responses:
+        "200":
+          description: 创建成功
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseSku" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /skus/{id}:
+    get:
+      tags: [MasterData]
+      summary: 商品详情（跨租户返回 404）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200":
+          description: 商品详情
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseSku" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [MasterData]
+      summary: 编辑商品（乐观锁 version 校验）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SkuUpdateRequest" }
+      responses:
+        "200":
+          description: 更新后商品
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseSku" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /skus/{id}/disable:
+    post:
+      tags: [MasterData]
+      summary: 停用商品（被期初/单据引用禁删，统一走停用）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  /warehouses:
+    get:
+      tags: [MasterData]
+      summary: 仓库列表（自动按当前用户仓库数据权限过滤）
+      responses:
+        "200":
+          description: 仓库列表
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericList" }
+    post:
+      tags: [MasterData]
+      summary: 新增仓库
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenericMap" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  /partners:
+    get:
+      tags: [MasterData]
+      summary: 客户/供应商列表（受部门/业务员数据权限与手机号脱敏约束）
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+        - { name: partnerRole, in: query, schema: { type: string, enum: [CUSTOMER, SUPPLIER, BOTH] } }
+        - { name: keyword, in: query, schema: { type: string } }
+      responses:
+        "200": { $ref: "#/components/responses/PageOk" }
+    post:
+      tags: [MasterData]
+      summary: 新增客户/供应商
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenericMap" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  /accounts:
+    get:
+      tags: [MasterData]
+      summary: 结算账户列表（现金/银行/微信/支付宝）
+      responses:
+        "200":
+          description: 结算账户列表
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericList" }
+    post:
+      tags: [MasterData]
+      summary: 新增结算账户
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenericMap" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  /units:
+    get:
+      tags: [MasterData]
+      summary: 计量单位列表
+      responses:
+        "200":
+          description: 单位列表
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseGenericList" }
+    post:
+      tags: [MasterData]
+      summary: 新增计量单位
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenericMap" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  /employees:
+    get:
+      tags: [MasterData]
+      summary: 部门与员工列表（用户授权来源）
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+      responses:
+        "200": { $ref: "#/components/responses/PageOk" }
+    post:
+      tags: [MasterData]
+      summary: 新增员工
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenericMap" }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+
+  # ==================== 9. S0 Minimal Real Voucher (OtherStockIn) ====================
+  /other-stock-ins:
+    get:
+      tags: [OtherStockIn]
+      summary: 其他入库单分页查询（排除回收站草稿）
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Size" }
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, PENDING_AUDIT, POSTED, REVERSED] } }
+      responses:
+        "200": { $ref: "#/components/responses/PageOk" }
+    post:
+      tags: [OtherStockIn]
+      summary: 创建其他入库单草稿（套用最新单据模板校验 + 分配编码）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtherStockInCreateRequest" }
+      responses:
+        "200":
+          description: 返回已建草稿单
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseOtherStockIn" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /other-stock-ins/{id}:
+    get:
+      tags: [OtherStockIn]
+      summary: 单据详情（受部分明细数据权限选项与敏感成本脱敏控制）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200":
+          description: 单据详情（含 partialPermissionReadonly 标记）
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseOtherStockIn" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [OtherStockIn]
+      summary: 修改草稿单（非 DRAFT 或部分明细只读视图返回 422）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OtherStockInCreateRequest" }
+      responses:
+        "200":
+          description: 更新后的草稿
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseOtherStockIn" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+    delete:
+      tags: [OtherStockIn]
+      summary: 删除草稿至回收站（POSTED 单据严禁删除，返回 422 ERR_POSTED_DOC_DELETE_FORBIDDEN）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+      responses:
+        "200": { $ref: "#/components/responses/OkEmpty" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /other-stock-ins/{id}/submit:
+    post:
+      tags: [OtherStockIn]
+      summary: 提交单据（开审→PENDING_AUDIT；关审→原子过账 POSTED）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      responses:
+        "200":
+          description: 提交后状态
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseOtherStockIn" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /other-stock-ins/{id}/post:
+    post:
+      tags: [OtherStockIn]
+      summary: 审核通过并原子过账（严格执行 01 §5.2 八步事务与行锁顺序）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      responses:
+        "200":
+          description: 过账成功
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseOtherStockIn" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+  /other-stock-ins/{id}/unpost:
+    post:
+      tags: [OtherStockIn]
+      summary: 反审核（校验未锁账/不致负库存/入库后无后续出库，否则 ERR_UNPOST_SUBSEQUENT_OUTBOUND）
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: "#/components/schemas/SnowflakeId" } }
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      responses:
+        "200":
+          description: 退回 DRAFT
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiResponseOtherStockIn" }
+        "422": { $ref: "#/components/responses/BusinessError" }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: SET_SESSION
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: 幂等防重 UUID（同 Key 重放返回首次结果或 409）
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 20 }
+
+  responses:
+    OkEmpty:
+      description: 成功
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, traceId]
+            properties:
+              code: { type: string, example: OK }
+              message: { type: string, example: success }
+              data: { type: "null" }
+              traceId: { type: string }
+    PageOk:
+      description: 分页列表成功
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, data, traceId]
+            properties:
+              code: { type: string, example: OK }
+              message: { type: string }
+              traceId: { type: string }
+              data:
+                type: object
+                required: [items, total, page, size]
+                properties:
+                  items: { type: array, items: { type: object } }
+                  total: { type: integer }
+                  page: { type: integer }
+                  size: { type: integer }
+    Unauthorized:
+      description: 未登录或会话失效
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Forbidden:
+      description: 无功能/数据权限或跨租户越权
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    NotFound:
+      description: 资源不存在（或跨租户隔离屏蔽）
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    Conflict:
+      description: 唯一键冲突 / 幂等键处理中 / 乐观锁版本过期
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+    BusinessError:
+      description: 业务规则校验拦截（422）
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorResponse" }
+
+  schemas:
+    SnowflakeId:
+      type: string
+      pattern: "^[0-9]{1,20}$"
+      example: "1874512345678901248"
+    DecimalQty:
+      type: string
+      description: DECIMAL(18,4) 字符串序列化
+      example: "100.0000"
+    DecimalPrice:
+      type: string
+      description: DECIMAL(18,6) 字符串序列化
+      example: "53.333333"
+    DecimalAmount:
+      type: string
+      description: DECIMAL(18,2) 字符串序列化
+      example: "5000.00"
+    GenericMap:
+      type: object
+      additionalProperties: true
+
+    ErrorCode:
+      type: string
+      enum:
+        - AUTH_UNAUTHENTICATED
+        - AUTH_FORBIDDEN
+        - AUTH_ACCOUNT_LOCKED
+        - AUTH_LOGIN_TIME_DENIED
+        - ERR_IDEMPOTENCY_CONFLICT
+        - ERR_OPTIMISTIC_LOCK
+        - ERR_UNIQUE_CONFLICT
+        - ERR_PERIOD_LOCKED
+        - ERR_BOOK_ALREADY_ENABLED
+        - ERR_OPTION_LOCKED_AFTER_INIT
+        - ERR_PENDING_AUDIT_EXISTS
+        - ERR_CORE_FIELD_PROTECTED
+        - ERR_LAST_OWNER_PROTECTED
+        - ERR_IMMUTABLE_ROLE
+        - ERR_OVER_RECEIPT
+        - ERR_OVER_DELIVERY
+        - ERR_NEGATIVE_STOCK
+        - ERR_OVER_WRITEOFF
+        - ERR_POSTED_DOC_DELETE_FORBIDDEN
+        - ERR_DOC_HAS_DOWNSTREAM
+        - ERR_DOC_HAS_WRITEOFF
+        - ERR_UNPOST_CAUSES_NEGATIVE_STOCK
+        - ERR_UNPOST_SUBSEQUENT_OUTBOUND
+        - ERR_DOC_PARTIAL_PERM_READONLY
+
+    ErrorResponse:
+      type: object
+      required: [code, message, traceId]
+      properties:
+        code: { $ref: "#/components/schemas/ErrorCode" }
+        message: { type: string }
+        details: { type: array, items: { type: object } }
+        traceId: { type: string }
+
+    CurrentUser:
+      type: object
+      required: [userId, memberId, displayName, tenantId, tenantName, bookId, bookInitStatus, permCodes, fieldPerms]
+      properties:
+        userId: { $ref: "#/components/schemas/SnowflakeId" }
+        memberId: { $ref: "#/components/schemas/SnowflakeId" }
+        displayName: { type: string }
+        tenantId: { $ref: "#/components/schemas/SnowflakeId" }
+        tenantName: { type: string }
+        bookId: { $ref: "#/components/schemas/SnowflakeId" }
+        bookInitStatus: { type: string, enum: [UNINITIALIZED, DRAFT_INIT, ENABLED] }
+        initCutoffDate: { type: ["string", "null"], format: date }
+        lockedUntilDate: { type: ["string", "null"], format: date }
+        roleCodes: { type: array, items: { type: string } }
+        permCodes: { type: array, items: { type: string } }
+        fieldPerms:
+          type: object
+          properties:
+            canViewPurchasePrice: { type: boolean }
+            canViewInventoryCost: { type: boolean }
+            canViewGrossProfit: { type: boolean }
+            canViewContactMobile: { type: boolean }
+
+    ApiResponseCurrentUser:
+      type: object
+      required: [code, message, data, traceId]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        data: { $ref: "#/components/schemas/CurrentUser" }
+        traceId: { type: string }
+
+    ApiResponseGenericMap:
+      type: object
+      required: [code, message, data, traceId]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        data: { $ref: "#/components/schemas/GenericMap" }
+        traceId: { type: string }
+
+    ApiResponseGenericList:
+      type: object
+      required: [code, message, data, traceId]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        data: { type: array, items: { type: object } }
+        traceId: { type: string }
+
+    ApiResponseOptionList:
+      type: object
+      required: [code, message, data, traceId]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        traceId: { type: string }
+        data:
+          type: array
+          items:
+            type: object
+            required: [optionGroup, optionKey, optionValue, isFrozen, version]
+            properties:
+              optionGroup: { type: string }
+              optionKey: { type: string }
+              optionValue: { type: string }
+              isFrozen: { type: boolean }
+              version: { type: integer }
+
+    DocTemplateFieldDto:
+      type: object
+      required: [section, fieldKey, displayName, printName, visible, required, readonly, isCore, isSystemReadonly, sortOrder]
+      properties:
+        section: { type: string, enum: [HEADER, BODY, FOOTER] }
+        fieldKey: { type: string }
+        displayName: { type: string }
+        printName: { type: string }
+        defaultValue: { type: ["string", "null"] }
+        dataType: { type: string, enum: [TEXT, DECIMAL, DATE, ENUM, REF] }
+        enumTypeCode: { type: ["string", "null"] }
+        isCustom: { type: boolean }
+        isCore: { type: boolean }
+        isSystemReadonly: { type: boolean }
+        visible: { type: boolean }
+        required: { type: boolean }
+        readonly: { type: boolean }
+        colWidth: { type: ["integer", "null"] }
+        showSum: { type: boolean }
+        sortOrder: { type: integer }
+
+    DocTemplateSaveRequest:
+      type: object
+      required: [fields]
+      properties:
+        memoryConfig: { $ref: "#/components/schemas/GenericMap" }
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/DocTemplateFieldDto" }
+
+    ApiResponseDocTemplate:
+      type: object
+      required: [code, message, data, traceId]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        traceId: { type: string }
+        data:
+          type: object
+          required: [docType, templateVersion, fields]
+          properties:
+            docType: { type: string }
+            templateVersion: { type: integer }
+            fields:
+              type: array
+              items: { $ref: "#/components/schemas/DocTemplateFieldDto" }
+
+    CodeRuleUpdateRequest:
+      type: object
+      required: [targetCategory, targetType, codingMode, seqLength, seqStart, resetCycle, separator, version]
+      properties:
+        targetCategory: { type: string, enum: [DOCUMENT, MASTER] }
+        targetType: { type: string }
+        codingMode: { type: string, enum: [AUTO, MANUAL, MINIMAL] }
+        prefix1Type: { type: string, enum: [FIXED, DATE, DEPT, SALESMAN, EMPTY] }
+        prefix1Val: { type: ["string", "null"] }
+        prefix2Type: { type: string, enum: [FIXED, DATE, DEPT, SALESMAN, EMPTY] }
+        prefix2Val: { type: ["string", "null"] }
+        prefix3Type: { type: string, enum: [FIXED, DATE, DEPT, SALESMAN, EMPTY] }
+        prefix3Val: { type: ["string", "null"] }
+        seqLength: { type: integer, minimum: 3, maximum: 6 }
+        seqStart: { type: integer, minimum: 1 }
+        resetCycle: { type: string, enum: [DAY, MONTH, NEVER] }
+        separator: { type: string, enum: ["", "-", "."] }
+        version: { type: integer }
+
+    RolePermissionUpdateRequest:
+      type: object
+      required: [version]
+      properties:
+        roleName: { type: string }
+        permCodes: { type: array, items: { type: string } }
+        dataScopes: { type: array, items: { type: object } }
+        fieldPerms: { type: array, items: { type: object } }
+        version: { type: integer }
+
+    ApiResponseInitTrialBalance:
+      type: object
+      required: [code, message, data, traceId]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        traceId: { type: string }
+        data:
+          type: object
+          properties:
+            initStatus: { type: string, enum: [UNINITIALIZED, DRAFT_INIT, ENABLED] }
+            totalStockQty: { $ref: "#/components/schemas/DecimalQty" }
+            totalStockCost: { $ref: "#/components/schemas/DecimalAmount" }
+            totalAr: { $ref: "#/components/schemas/DecimalAmount" }
+            totalPreAr: { $ref: "#/components/schemas/DecimalAmount" }
+            totalAp: { $ref: "#/components/schemas/DecimalAmount" }
+            totalPreAp: { $ref: "#/components/schemas/DecimalAmount" }
+            totalCashBalance: { $ref: "#/components/schemas/DecimalAmount" }
+
+    SkuCreateRequest:
+      type: object
+      required: [skuName, categoryId, baseUnitId]
+      properties:
+        skuCode: { type: ["string", "null"], description: AUTO模式下可留空自动生成 }
+        skuName: { type: string }
+        spec: { type: string, default: "" }
+        barcode: { type: ["string", "null"] }
+        categoryId: { $ref: "#/components/schemas/SnowflakeId" }
+        baseUnitId: { $ref: "#/components/schemas/SnowflakeId" }
+        refPurchasePrice: { $ref: "#/components/schemas/DecimalPrice" }
+        refSalePrice: { $ref: "#/components/schemas/DecimalPrice" }
+        taxRate: { type: string, example: "0.130000" }
+        extJson: { $ref: "#/components/schemas/GenericMap" }
+
+    SkuUpdateRequest:
+      allOf:
+        - { $ref: "#/components/schemas/SkuCreateRequest" }
+        - type: object
+          required: [version]
+          properties:
+            version: { type: integer }
+
+    SkuDto:
+      type: object
+      required: [id, skuCode, skuName, categoryId, baseUnitId, status, version]
+      properties:
+        id: { $ref: "#/components/schemas/SnowflakeId" }
+        skuCode: { type: string }
+        skuName: { type: string }
+        spec: { type: string }
+        barcode: { type: ["string", "null"] }
+        categoryId: { $ref: "#/components/schemas/SnowflakeId" }
+        baseUnitId: { $ref: "#/components/schemas/SnowflakeId" }
+        refPurchasePrice: { type: ["string", "null"], description: 无成本权限时脱敏返回null或* }
+        refSalePrice: { $ref: "#/components/schemas/DecimalPrice" }
+        taxRate: { type: string }
+        status: { type: string, enum: [ENABLED, DISABLED] }
+        extJson: { $ref: "#/components/schemas/GenericMap" }
+        version: { type: integer }
+
+    ApiResponseSku:
+      type: object
+      required: [code, message, data, traceId]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        data: { $ref: "#/components/schemas/SkuDto" }
+        traceId: { type: string }
+
+    OtherStockInLineRequest:
+      type: object
+      required: [skuId, unitId, qty, unitCost]
+      properties:
+        warehouseId: { $ref: "#/components/schemas/SnowflakeId" }
+        skuId: { $ref: "#/components/schemas/SnowflakeId" }
+        unitId: { $ref: "#/components/schemas/SnowflakeId" }
+        qty: { $ref: "#/components/schemas/DecimalQty" }
+        unitCost: { $ref: "#/components/schemas/DecimalPrice" }
+        remark: { type: ["string", "null"] }
+        extJson: { $ref: "#/components/schemas/GenericMap" }
+
+    OtherStockInCreateRequest:
+      type: object
+      required: [bizDate, warehouseId, reasonEnumCode, lines]
+      properties:
+        docNo: { type: ["string", "null"], description: AUTO模式自动分配 }
+        bizDate: { type: string, format: date }
+        warehouseId: { $ref: "#/components/schemas/SnowflakeId" }
+        reasonEnumCode: { type: string }
+        handlerId: { $ref: "#/components/schemas/SnowflakeId" }
+        remark: { type: ["string", "null"] }
+        extJson: { $ref: "#/components/schemas/GenericMap" }
+        version: { type: integer }
+        lines:
+          type: array
+          minItems: 1
+          items: { $ref: "#/components/schemas/OtherStockInLineRequest" }
+
+    ApiResponseOtherStockIn:
+      type: object
+      required: [code, message, data, traceId]
+      properties:
+        code: { type: string, example: OK }
+        message: { type: string }
+        traceId: { type: string }
+        data:
+          type: object
+          required: [id, docNo, bizDate, warehouseId, reasonEnumCode, totalQty, totalAmount, status, templateVersion, version, lines]
+          properties:
+            id: { $ref: "#/components/schemas/SnowflakeId" }
+            docNo: { type: string }
+            bizDate: { type: string, format: date }
+            warehouseId: { $ref: "#/components/schemas/SnowflakeId" }
+            reasonEnumCode: { type: string }
+            totalQty: { $ref: "#/components/schemas/DecimalQty" }
+            totalAmount: { $ref: "#/components/schemas/DecimalAmount" }
+            status: { type: string, enum: [DRAFT, PENDING_AUDIT, POSTED, REVERSED] }
+            templateVersion: { type: integer }
+            partialPermissionReadonly: { type: boolean, description: true时前端锁定只读并提示仅展示有权明细 }
+            version: { type: integer }
+            lines: { type: array, items: { type: object } }
