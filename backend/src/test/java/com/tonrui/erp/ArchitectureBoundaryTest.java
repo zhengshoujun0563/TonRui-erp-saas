@@ -18,18 +18,38 @@ class ArchitectureBoundaryTest {
             .importPackages("com.tonrui.erp");
 
     @Test
-    void inventoryModuleMustNotDirectlyAccessMasterOrPlatformMappers() {
+    void inventoryModuleMustNotDirectlyAccessOtherModuleMappers() {
         noClasses()
                 .that().resideInAPackage("..inventory..")
-                .should().dependOnClassesThat().resideInAnyPackage("..master.mapper..", "..platform.mapper..", "..document.mapper..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "..master.mapper..", "..platform.mapper..", "..document.mapper..", "..system.mapper..", "..finance.mapper..")
                 .check(classes);
     }
 
     @Test
-    void masterModuleMustNotDirectlyAccessInventoryOrPlatformMappers() {
+    void masterModuleMustNotDirectlyAccessOtherModuleMappers() {
         noClasses()
                 .that().resideInAPackage("..master..")
-                .should().dependOnClassesThat().resideInAnyPackage("..inventory.mapper..", "..platform.mapper..", "..document.mapper..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "..inventory.mapper..", "..platform.mapper..", "..document.mapper..", "..system.mapper..", "..finance.mapper..")
+                .check(classes);
+    }
+
+    @Test
+    void systemModuleMustNotDirectlyAccessOtherModuleMappers() {
+        noClasses()
+                .that().resideInAPackage("..system..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "..master.mapper..", "..inventory.mapper..", "..platform.mapper..", "..document.mapper..", "..finance.mapper..")
+                .check(classes);
+    }
+
+    @Test
+    void financeModuleMustNotDirectlyAccessOtherModuleMappers() {
+        noClasses()
+                .that().resideInAPackage("..finance..")
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "..master.mapper..", "..inventory.mapper..", "..platform.mapper..", "..document.mapper..", "..system.mapper..")
                 .check(classes);
     }
 

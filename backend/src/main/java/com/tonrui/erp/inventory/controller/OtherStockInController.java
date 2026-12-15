@@ -82,6 +82,15 @@ public class OtherStockInController {
         return ApiResponse.ok();
     }
 
+    @PostMapping("/other-stock-ins/{id}/submit")
+    @PreAuthorize("hasAuthority('inv:other_in:write')")
+    public ApiResponse<OtherStockInService.DocDetail> submit(
+            @PathVariable Long id,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idemKey) {
+        String key = (idemKey == null || idemKey.isBlank()) ? "SUBMIT_" + id + "_" + System.nanoTime() : idemKey;
+        return ApiResponse.ok(otherStockInService.submit(id, key));
+    }
+
     @PostMapping("/other-stock-ins/{id}/post")
     @PreAuthorize("hasAuthority('inv:other_in:post')")
     public ApiResponse<OtherStockInService.DocDetail> post(

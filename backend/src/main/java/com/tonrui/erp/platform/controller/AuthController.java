@@ -6,7 +6,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
@@ -20,14 +26,10 @@ public class AuthController {
         this.authService = authService;
     }
 
-    public record LoginRequest(
-            @NotBlank(message = "企业编码不能为空") String tenantCode,
-            @NotBlank(message = "登录账号不能为空") String username,
-            @NotBlank(message = "密码不能为空") String password
-    ) {}
+    public record LoginReq(@NotBlank String tenantCode, @NotBlank String username, @NotBlank String password) {}
 
     @PostMapping("/login")
-    public ApiResponse<Map<String, Object>> login(@Valid @RequestBody LoginRequest req, HttpServletRequest request) {
+    public ApiResponse<Map<String, Object>> login(@Valid @RequestBody LoginReq req, HttpServletRequest request) {
         return ApiResponse.ok(authService.login(req.tenantCode(), req.username(), req.password(), request));
     }
 
@@ -37,11 +39,17 @@ public class AuthController {
         if (session != null) {
             session.invalidate();
         }
-        return ApiResponse.ok();
+        return ApiResponse.ok(null);
     }
 
     @GetMapping("/me")
     public ApiResponse<Map<String, Object>> me() {
         return ApiResponse.ok(authService.currentUser());
+    }
+
+    @PostMapping("/sessions/{memberId}/kick")
+    @PreAuthorize("hasAuthority('system:security:write')")
+    public ApiResponse<Map<String, Object>> kick(@PathVariable Long memberId) {
+        return ApiResponse.ok(authService.kickMemberSession(memberId));
     }
 }

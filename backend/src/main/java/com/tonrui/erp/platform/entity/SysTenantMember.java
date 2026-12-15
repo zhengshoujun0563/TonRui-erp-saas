@@ -2,6 +2,7 @@ package com.tonrui.erp.platform.entity;
 
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.Version;
 
 import java.time.LocalDateTime;
 
@@ -15,7 +16,11 @@ public class SysTenantMember {
     private String seatType;
     private Boolean isOwner;
     private String status;
+    @Version
+    private Integer version;
+    private Long createdBy;
     private LocalDateTime createdAt;
+    private Long updatedBy;
     private LocalDateTime updatedAt;
 
     public Long getId() { return id; }
@@ -32,8 +37,14 @@ public class SysTenantMember {
     public void setIsOwner(Boolean isOwner) { this.isOwner = isOwner; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Integer getVersion() { return version; }
+    public void setVersion(Integer version) { this.version = version; }
+    public Long getCreatedBy() { return createdBy; }
+    public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public Long getUpdatedBy() { return updatedBy; }
+    public void setUpdatedBy(Long updatedBy) { this.updatedBy = updatedBy; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

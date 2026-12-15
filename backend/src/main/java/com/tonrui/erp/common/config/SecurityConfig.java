@@ -26,7 +26,9 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   ObjectMapper objectMapper,
+                                                   SessionRevocationService revocationService) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -51,7 +53,7 @@ public class SecurityConfig {
                                     ApiResponse.error(ErrorCode.AUTH_FORBIDDEN, "无权限执行该操作")));
                         })
                 )
-                .addFilterBefore(new TenantSessionFilter(), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new TenantSessionFilter(revocationService), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }

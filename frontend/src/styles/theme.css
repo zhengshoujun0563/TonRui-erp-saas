@@ -1,0 +1,164 @@
+:root {
+  --syt-primary: #2563eb;
+  --syt-primary-hover: #1d4ed8;
+  --syt-primary-soft: #eff6ff;
+  --syt-cyan: #0ea5e9;
+  --syt-emerald: #10b981;
+  --syt-amber: #f59e0b;
+  --syt-danger: #ef4444;
+  --syt-bg: #f3f6fb;
+  --syt-surface: #ffffff;
+  --syt-border: rgba(15, 23, 42, 0.07);
+  --syt-text-main: #0f172a;
+  --syt-text-sub: #475569;
+  --syt-text-muted: #94a3b8;
+  --syt-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.035);
+  --syt-shadow-md: 0 10px 30px rgba(15, 23, 42, 0.06);
+  --syt-radius-md: 12px;
+  --syt-radius-lg: 16px;
+
+  --el-color-primary: #2563eb;
+  --el-color-primary-light-3: #60a5fa;
+  --el-color-primary-light-5: #93c5fd;
+  --el-color-primary-light-7: #bfdbfe;
+  --el-color-primary-light-8: #dbeafe;
+  --el-color-primary-light-9: #eff6ff;
+  --el-color-primary-dark-2: #1d4ed8;
+  --el-color-success: #10b981;
+  --el-color-warning: #f59e0b;
+  --el-color-danger: #ef4444;
+  --el-border-radius-base: 10px;
+  --el-card-border-radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--syt-bg);
+  color: var(--syt-text-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-family: 'Inter', 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+}
+
+.syt-card {
+  background: var(--syt-surface);
+  border: 1px solid var(--syt-border);
+  border-radius: var(--syt-radius-lg);
+  box-shadow: var(--syt-shadow-sm);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.page-header-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--syt-text-main);
+  letter-spacing: -0.01em;
+}
+
+.page-header-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--syt-text-muted);
+}
+
+/* Element Plus 精细化覆写 */
+.el-card {
+  border: 1px solid var(--syt-border) !important;
+  border-radius: var(--syt-radius-lg) !important;
+  box-shadow: var(--syt-shadow-sm) !important;
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.el-button--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.34);
+}
+
+.el-button--primary.is-link,
+.el-button--primary.is-plain {
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.el-table {
+  --el-table-header-bg-color: #f8fafc;
+  --el-table-header-text-color: #475569;
+  --el-table-border-color: #eef2f7;
+  --el-table-row-hover-bg-color: #f5f9ff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: 12.5px;
+  height: 44px;
+}
+
+.el-table td.el-table__cell {
+  padding: 11px 0;
+}
+
+.el-dialog {
+  border-radius: 18px !important;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18) !important;
+}
+
+.el-dialog__header {
+  padding: 20px 24px 14px !important;
+  border-bottom: 1px solid #f1f5f9;
+  margin-right: 0 !important;
+}
+
+.el-dialog__title {
+  font-weight: 700 !important;
+  font-size: 16px !important;
+}
+
+.el-dialog__body {
+  padding: 20px 24px !important;
+}
+
+/* VXE-Table 现代清爽皮肤 */
+.vxe-table--render-default {
+  --vxe-ui-table-border-color: #e8eef6;
+  --vxe-ui-table-header-background-color: #f8fafc;
+  --vxe-ui-table-row-hover-background-color: #f5f9ff;
+  --vxe-ui-font-color: #1e293b;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.vxe-table--render-default .vxe-table--footer-wrapper {
+  background-color: #eff6ff;
+  font-weight: 700;
+  color: #1d4ed8;
+}

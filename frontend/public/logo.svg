@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="syt-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="55%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+    <linearGradient id="syt-accent" x1="18" y1="46" x2="48" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#A7F3D0" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#syt-bg)" />
+  <path d="M32 14L48 23V41L32 50L16 41V23L32 14Z" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M16 23L32 32L48 23" stroke="rgba(255,255,255,0.75)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 32V50" stroke="rgba(255,255,255,0.75)" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M21 37L29 30L35 34L44 23" stroke="url(#syt-accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="44" cy="23" r="3" fill="#6EE7B7" />
+</svg>

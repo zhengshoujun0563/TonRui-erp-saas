@@ -3,15 +3,20 @@ package com.tonrui.erp.platform.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.tonrui.erp.common.api.BizException;
 import com.tonrui.erp.common.api.ErrorCode;
+import com.tonrui.erp.common.audit.AuditLogService;
+import com.tonrui.erp.common.config.SessionRevocationService;
+import com.tonrui.erp.common.config.TenantSessionFilter;
 import com.tonrui.erp.common.context.TenantContext;
 import com.tonrui.erp.common.context.TenantContextHolder;
 import com.tonrui.erp.platform.entity.PltTenant;
 import com.tonrui.erp.platform.entity.PltUser;
 import com.tonrui.erp.platform.entity.SysBook;
+import com.tonrui.erp.platform.entity.SysLoginTimeRule;
 import com.tonrui.erp.platform.entity.SysTenantMember;
 import com.tonrui.erp.platform.mapper.PltTenantMapper;
 import com.tonrui.erp.platform.mapper.PltUserMapper;
 import com.tonrui.erp.platform.mapper.SysBookMapper;
+import com.tonrui.erp.platform.mapper.SysLoginTimeRuleMapper;
 import com.tonrui.erp.platform.mapper.SysTenantMemberMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -20,9 +25,13 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class AuthService {
@@ -31,17 +40,29 @@ public class AuthService {
     private final PltUserMapper userMapper;
     private final SysTenantMemberMapper memberMapper;
     private final SysBookMapper bookMapper;
+    private final SysLoginTimeRuleMapper loginRuleMapper;
+    private final RbacService rbacService;
+    private final SessionRevocationService revocationService;
+    private final AuditLogService auditLogService;
     private final PasswordEncoder passwordEncoder;
 
     public AuthService(PltTenantMapper tenantMapper,
                        PltUserMapper userMapper,
                        SysTenantMemberMapper memberMapper,
                        SysBookMapper bookMapper,
+                       SysLoginTimeRuleMapper loginRuleMapper,
+                       RbacService rbacService,
+                       SessionRevocationService revocationService,
+                       AuditLogService auditLogService,
                        PasswordEncoder passwordEncoder) {
         this.tenantMapper = tenantMapper;
         this.userMapper = userMapper;
         this.memberMapper = memberMapper;
         this.bookMapper = bookMapper;
+        this.loginRuleMapper = loginRuleMapper;
+        this.rbacService = rbacService;
+        this.revocationService = revocationService;
+        this.auditLogService = auditLogService;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -87,6 +108,13 @@ public class AuthService {
                 throw new BizException(ErrorCode.AUTH_FORBIDDEN, "该账号未归属指定企业");
             }
 
+            // 校验安全登录时间窗（SYS-09，老板账号默认保留紧急通道，避免误锁死系统）
+            SysLoginTimeRule loginRule = loginRuleMapper.selectOne(new LambdaQueryWrapper<SysLoginTimeRule>()
+                    .eq(SysLoginTimeRule::getTenantId, tenant.getId()));
+            if (loginRule != null && Boolean.TRUE.equals(loginRule.getEnabled()) && !Boolean.TRUE.equals(member.getIsOwner())) {
+                enforceLoginTimeWindow(loginRule);
+            }
+
             SysBook book = bookMapper.selectOne(new LambdaQueryWrapper<SysBook>()
                     .eq(SysBook::getTenantId, tenant.getId())
                     .orderByAsc(SysBook::getId)
@@ -95,11 +123,7 @@ public class AuthService {
                 throw new BizException(ErrorCode.ERR_INTERNAL, "企业未初始化默认账套");
             }
 
-            boolean isOwner = Boolean.TRUE.equals(member.getIsOwner());
-            Set<String> roleCodes = isOwner ? Set.of("OWNER") : Set.of("STAFF");
-            Set<String> permCodes = isOwner
-                    ? Set.of("master:sku:view", "master:sku:write", "inv:other_in:view", "inv:other_in:write", "inv:other_in:post", "inv:other_in:unpost", "doc:recycle:manage")
-                    : Set.of("master:sku:view", "inv:other_in:view", "inv:other_in:write");
+            RbacService.EffectiveMemberAuth eff = rbacService.resolveMemberAuth(tenant.getId(), book.getId(), member);
 
             TenantContext ctx = new TenantContext(
                     user.getId(),
@@ -109,12 +133,12 @@ public class AuthService {
                     tenant.getTenantCode(),
                     tenant.getTenantName(),
                     book.getId(),
-                    roleCodes,
-                    permCodes,
-                    isOwner,
-                    isOwner,
-                    isOwner,
-                    isOwner
+                    eff.roleCodes(),
+                    eff.permCodes(),
+                    eff.canViewPurchasePrice(),
+                    eff.canViewInventoryCost(),
+                    eff.canViewGrossProfit(),
+                    eff.canViewContactMobile()
             );
 
             HttpSession oldSession = request.getSession(false);
@@ -123,9 +147,42 @@ public class AuthService {
             }
             HttpSession session = request.getSession(true);
             session.setAttribute(TenantContextHolder.SESSION_ATTR_KEY, ctx);
+            session.setAttribute(TenantSessionFilter.SESSION_ISSUED_AT_KEY, System.currentTimeMillis());
+            if (loginRule != null && loginRule.getSessionTimeoutMin() != null && loginRule.getSessionTimeoutMin() >= 15) {
+                session.setMaxInactiveInterval(loginRule.getSessionTimeoutMin() * 60);
+            }
 
             return buildCurrentUserPayload(ctx, book);
         });
+    }
+
+    private void enforceLoginTimeWindow(SysLoginTimeRule rule) {
+        LocalDateTime cnNow = LocalDateTime.now(ZoneId.of("Asia/Shanghai"));
+        int dayOfWeek = cnNow.getDayOfWeek().getValue();
+        Set<Integer> allowedDays = Arrays.stream((rule.getWeekdaysMask() == null ? "" : rule.getWeekdaysMask()).split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .map(Integer::parseInt)
+                .collect(Collectors.toSet());
+        LocalTime nowTime = cnNow.toLocalTime();
+        LocalTime start = LocalTime.parse(rule.getStartTime() == null ? "00:00" : rule.getStartTime());
+        LocalTime end = LocalTime.parse(rule.getEndTime() == null ? "23:59" : rule.getEndTime());
+        if (!allowedDays.contains(dayOfWeek) || nowTime.isBefore(start) || nowTime.isAfter(end)) {
+            throw new BizException(ErrorCode.AUTH_LOGIN_TIME_DENIED,
+                    "当前不在企业允许的登录时间窗口（" + rule.getStartTime() + "~" + rule.getEndTime() + "）内");
+        }
+    }
+
+    public Map<String, Object> kickMemberSession(Long memberId) {
+        TenantContext ctx = TenantContextHolder.require();
+        SysTenantMember member = memberMapper.selectById(memberId);
+        if (member == null) {
+            throw new BizException(ErrorCode.ERR_NOT_FOUND, "企业成员不存在");
+        }
+        revocationService.revokeMember(memberId);
+        auditLogService.append("AUTH", "SESSION_KICK", "MEMBER", memberId, String.valueOf(memberId),
+                null, Map.of("kickedBy", ctx.memberId()));
+        return Map.of("memberId", memberId, "kicked", true);
     }
 
     public Map<String, Object> currentUser() {
@@ -156,6 +213,7 @@ public class AuthService {
                 Map.entry("bookId", ctx.bookId()),
                 Map.entry("bookInitStatus", book != null ? book.getInitStatus() : "UNINITIALIZED"),
                 Map.entry("initCutoffDate", book != null && book.getInitCutoffDate() != null ? book.getInitCutoffDate().toString() : ""),
+                Map.entry("bookStartDate", book != null && book.getBookStartDate() != null ? book.getBookStartDate().toString() : ""),
                 Map.entry("lockedUntilDate", book != null && book.getLockedUntilDate() != null ? book.getLockedUntilDate().toString() : ""),
                 Map.entry("roleCodes", ctx.roleCodes()),
                 Map.entry("permCodes", ctx.permCodes()),

@@ -18,10 +18,14 @@ public class SysBook {
     private LocalDate initCutoffDate;
     private LocalDate bookStartDate;
     private LocalDate lockedUntilDate;
+    private LocalDateTime enabledAt;
+    private Long enabledBy;
     private String status;
     @Version
     private Integer version;
+    private Long createdBy;
     private LocalDateTime createdAt;
+    private Long updatedBy;
     private LocalDateTime updatedAt;
 
     public Long getId() { return id; }
@@ -40,12 +44,20 @@ public class SysBook {
     public void setBookStartDate(LocalDate bookStartDate) { this.bookStartDate = bookStartDate; }
     public LocalDate getLockedUntilDate() { return lockedUntilDate; }
     public void setLockedUntilDate(LocalDate lockedUntilDate) { this.lockedUntilDate = lockedUntilDate; }
+    public LocalDateTime getEnabledAt() { return enabledAt; }
+    public void setEnabledAt(LocalDateTime enabledAt) { this.enabledAt = enabledAt; }
+    public Long getEnabledBy() { return enabledBy; }
+    public void setEnabledBy(Long enabledBy) { this.enabledBy = enabledBy; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public Integer getVersion() { return version; }
     public void setVersion(Integer version) { this.version = version; }
+    public Long getCreatedBy() { return createdBy; }
+    public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public Long getUpdatedBy() { return updatedBy; }
+    public void setUpdatedBy(Long updatedBy) { this.updatedAt = updatedAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }
