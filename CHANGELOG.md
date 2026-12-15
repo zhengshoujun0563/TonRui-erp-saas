@@ -5,6 +5,15 @@
 
 ## [Unreleased]
 
+### Added
+- **S0 步行骨架（Walking Skeleton）**工程落地：
+  - 新增 `deploy/docker-compose.yml`（MySQL 8.4 + Redis 7.4）与 `.env.example`；
+  - 搭建 `backend/` 模块化单体（Java 21 + Spring Boot 4.1.3 + MyBatis-Plus 3.5.19 + Spring Security 7 + Spring Session Redis + Flyway），落盘全部 6 份 S0+S1 Flyway 迁移脚本（45 张表）；
+  - 实现服务端多租户双边界防线（`TenantContextHolder` + `TenantLineInnerInterceptor` + 显式 `book_id`）、`Idempotency-Key` 幂等防重、只追加操作日志、草稿回收站、双租户演示种子（`XCTR` / `DEMO_B`）、登录会话、商品档案 CRUD 与 S0 首张真实单据「其他入库单」（8 步原子过账 + 移动加权成本 + 反审核防后续出库拦截）；
+  - 新增 ArchUnit 架构边界门禁、移动加权/精度单测与 Testcontainers MySQL 8.4 双租户红队隔离集成测试；
+  - 搭建 `frontend/`（Vue 3 + TypeScript + Vite 6 + Element Plus + VXE-Table），完成双租户登录、商品档案管理、VXE-Table 其他入库单录单/过账/反审核及实时库存结存展示；
+  - 新增 `.github/workflows/ci.yml` 自动化 L1~L3 门禁流水线。
+
 ## [v0.0.1-blueprint] - 2026-12-15
 
 ### Added

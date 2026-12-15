@@ -1,0 +1,45 @@
+name: CI Quality Gates (L1-L3)
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**", "hotfix/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-gates:
+    name: Backend (JDK 21 + ArchUnit + Unit + Testcontainers MySQL 8.4)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run L1-L3 Maven Tests (ArchUnit + Unit + Dual-Tenant Testcontainers)
+        run: mvn test -B
+
+  frontend-gates:
+    name: Frontend (Node 22 + pnpm + TypeCheck + Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: TypeScript typecheck & Vite production build
+        run: pnpm build
