@@ -57,7 +57,7 @@ public class StockLedgerService {
             bal.setTotalCost(newTotalCost);
             bal.setAvgUnitCost(newAvg);
             bal.setLastInUnitCost(m.unitCost().setScale(6, RoundingMode.HALF_UP));
-            bal.setCostAbnormal(isCostAbnormal(newQty, newTotalCost));
+            bal.setCostAbnormalFlag(isCostAbnormal(newQty, newTotalCost));
             bal.setUpdatedAt(now);
             balanceMapper.updateById(bal);
 
@@ -68,7 +68,7 @@ public class StockLedgerService {
             ledger.setDocType(docType);
             ledger.setDocId(docId);
             ledger.setDocNo(docNo);
-            ledger.setLineId(m.lineId());
+            ledger.setDocLineId(m.lineId());
             ledger.setWarehouseId(m.warehouseId());
             ledger.setSkuId(m.skuId());
             ledger.setDirection("IN");
@@ -78,6 +78,7 @@ public class StockLedgerService {
             ledger.setAfterQty(newQty);
             ledger.setAfterTotalCost(newTotalCost);
             ledger.setAfterAvgCost(newAvg);
+            ledger.setCreatedBy(ctx.memberId());
             ledger.setCreatedAt(now);
             ledgerMapper.insert(ledger);
         }
@@ -118,7 +119,7 @@ public class StockLedgerService {
             bal.setOnHandQty(newQty);
             bal.setTotalCost(newTotalCost);
             bal.setAvgUnitCost(newAvg);
-            bal.setCostAbnormal(isCostAbnormal(newQty, newTotalCost));
+            bal.setCostAbnormalFlag(isCostAbnormal(newQty, newTotalCost));
             bal.setUpdatedAt(now);
             balanceMapper.updateById(bal);
 
@@ -129,7 +130,7 @@ public class StockLedgerService {
             rev.setDocType(docType + "_UNPOST");
             rev.setDocId(docId);
             rev.setDocNo(docNo);
-            rev.setLineId(m.lineId());
+            rev.setDocLineId(m.lineId());
             rev.setWarehouseId(m.warehouseId());
             rev.setSkuId(m.skuId());
             rev.setDirection("OUT");
@@ -139,6 +140,7 @@ public class StockLedgerService {
             rev.setAfterQty(newQty);
             rev.setAfterTotalCost(newTotalCost);
             rev.setAfterAvgCost(newAvg);
+            rev.setCreatedBy(ctx.memberId());
             rev.setCreatedAt(now);
             ledgerMapper.insert(rev);
         }
@@ -172,7 +174,7 @@ public class StockLedgerService {
         init.setInTransitQty(BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP));
         init.setReservedQty(BigDecimal.ZERO.setScale(4, RoundingMode.HALF_UP));
         init.setLastInUnitCost(BigDecimal.ZERO.setScale(6, RoundingMode.HALF_UP));
-        init.setCostAbnormal(false);
+        init.setCostAbnormalFlag(false);
         init.setVersion(0);
         init.setUpdatedAt(now);
         try {

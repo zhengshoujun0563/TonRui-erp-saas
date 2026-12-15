@@ -18,7 +18,7 @@ public class SysBook {
     private LocalDate initCutoffDate;
     private LocalDate bookStartDate;
     private LocalDate lockedUntilDate;
-    private String currencyCode;
+    private String status;
     @Version
     private Integer version;
     private LocalDateTime createdAt;
@@ -40,8 +40,8 @@ public class SysBook {
     public void setBookStartDate(LocalDate bookStartDate) { this.bookStartDate = bookStartDate; }
     public LocalDate getLockedUntilDate() { return lockedUntilDate; }
     public void setLockedUntilDate(LocalDate lockedUntilDate) { this.lockedUntilDate = lockedUntilDate; }
-    public String getCurrencyCode() { return currencyCode; }
-    public void setCurrencyCode(String currencyCode) { this.currencyCode = currencyCode; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
     public Integer getVersion() { return version; }
     public void setVersion(Integer version) { this.version = version; }
     public LocalDateTime getCreatedAt() { return createdAt; }

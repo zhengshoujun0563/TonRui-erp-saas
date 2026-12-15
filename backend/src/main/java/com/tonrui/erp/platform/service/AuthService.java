@@ -58,7 +58,7 @@ public class AuthService {
 
             PltUser user = userMapper.selectOne(new LambdaQueryWrapper<PltUser>()
                     .eq(PltUser::getUsername, username));
-            if (user == null || !"ENABLED".equals(user.getStatus())) {
+            if (user == null || !"ACTIVE".equals(user.getStatus())) {
                 throw new BizException(ErrorCode.AUTH_UNAUTHENTICATED, "账号或密码错误");
             }
             if (user.getLockedUntil() != null && user.getLockedUntil().isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
@@ -82,7 +82,7 @@ public class AuthService {
             SysTenantMember member = memberMapper.selectOne(new LambdaQueryWrapper<SysTenantMember>()
                     .eq(SysTenantMember::getTenantId, tenant.getId())
                     .eq(SysTenantMember::getUserId, user.getId())
-                    .eq(SysTenantMember::getStatus, "ENABLED"));
+                    .eq(SysTenantMember::getStatus, "ACTIVE"));
             if (member == null) {
                 throw new BizException(ErrorCode.AUTH_FORBIDDEN, "该账号未归属指定企业");
             }
@@ -104,7 +104,7 @@ public class AuthService {
             TenantContext ctx = new TenantContext(
                     user.getId(),
                     member.getId(),
-                    member.getMemberName(),
+                    user.getDisplayName(),
                     tenant.getId(),
                     tenant.getTenantCode(),
                     tenant.getTenantName(),

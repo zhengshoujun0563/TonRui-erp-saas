@@ -9,8 +9,11 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.HexFormat;
 import java.util.function.Supplier;
 
 /**
@@ -27,8 +30,8 @@ public class IdempotencyService {
         this.objectMapper = objectMapper;
     }
 
-    public <T> T execute(String idemKey, String bizAction, Class<T> responseType, Supplier<T> action) {
-        if (idemKey == null || idemKey.isBlank()) {
+    public <T> T execute(String idempotencyKey, String endpoint, Class<T> responseType, Supplier<T> action) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new BizException(ErrorCode.ERR_BAD_REQUEST, "缺少必填请求头 Idempotency-Key");
         }
         TenantContext ctx = TenantContextHolder.require();
@@ -37,20 +40,19 @@ public class IdempotencyService {
         SysIdempotencyKey record = new SysIdempotencyKey();
         record.setTenantId(ctx.tenantId());
         record.setBookId(ctx.bookId());
-        record.setIdemKey(idemKey);
-        record.setBizAction(bizAction);
-        record.setRequestHash(bizAction);
+        record.setIdempotencyKey(idempotencyKey);
+        record.setEndpoint(endpoint);
+        record.setRequestHash(sha256(endpoint + ":" + idempotencyKey));
         record.setStatus("PROCESSING");
         record.setCreatedAt(now);
-        record.setExpiredAt(now.plusHours(24));
+        record.setExpireAt(now.plusDays(7));
 
         try {
             mapper.insert(record);
         } catch (DuplicateKeyException dup) {
             SysIdempotencyKey existing = mapper.selectOne(new LambdaQueryWrapper<SysIdempotencyKey>()
                     .eq(SysIdempotencyKey::getBookId, ctx.bookId())
-                    .eq(SysIdempotencyKey::getIdemKey, idemKey)
-                    .eq(SysIdempotencyKey::getBizAction, bizAction));
+                    .eq(SysIdempotencyKey::getIdempotencyKey, idempotencyKey));
             if (existing != null && "SUCCEEDED".equals(existing.getStatus()) && existing.getResponseJson() != null) {
                 return objectMapper.readValue(existing.getResponseJson(), responseType);
             }
@@ -59,8 +61,18 @@ public class IdempotencyService {
 
         T result = action.get();
         record.setStatus("SUCCEEDED");
+        record.setHttpStatus(200);
         record.setResponseJson(objectMapper.writeValueAsString(result));
         mapper.updateById(record);
         return result;
+    }
+
+    private String sha256(String input) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(md.digest(input.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

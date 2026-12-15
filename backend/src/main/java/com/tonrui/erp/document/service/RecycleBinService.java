@@ -36,7 +36,9 @@ public class RecycleBinService {
         idx.setDocNo(docNo);
         idx.setBizDate(bizDate);
         idx.setTotalAmount(totalAmount);
+        idx.setCreatedByName(ctx.displayName());
         idx.setDeletedBy(ctx.memberId());
+        idx.setDeletedByName(ctx.displayName());
         idx.setDeletedAt(now);
         idx.setExpireAt(now.plusDays(180));
         mapper.insert(idx);

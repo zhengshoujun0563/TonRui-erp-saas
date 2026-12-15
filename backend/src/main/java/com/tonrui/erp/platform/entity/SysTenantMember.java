@@ -12,7 +12,7 @@ public class SysTenantMember {
     private Long tenantId;
     private Long userId;
     private Long employeeId;
-    private String memberName;
+    private String seatType;
     private Boolean isOwner;
     private String status;
     private LocalDateTime createdAt;
@@ -26,8 +26,8 @@ public class SysTenantMember {
     public void setUserId(Long userId) { this.userId = userId; }
     public Long getEmployeeId() { return employeeId; }
     public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
-    public String getMemberName() { return memberName; }
-    public void setMemberName(String memberName) { this.memberName = memberName; }
+    public String getSeatType() { return seatType; }
+    public void setSeatType(String seatType) { this.seatType = seatType; }
     public Boolean getIsOwner() { return isOwner; }
     public void setIsOwner(Boolean isOwner) { this.isOwner = isOwner; }
     public String getStatus() { return status; }

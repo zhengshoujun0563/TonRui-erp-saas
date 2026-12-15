@@ -19,7 +19,9 @@ public class DocRecycleIndex {
     private String docNo;
     private LocalDate bizDate;
     private BigDecimal totalAmount;
+    private String createdByName;
     private Long deletedBy;
+    private String deletedByName;
     private LocalDateTime deletedAt;
     private LocalDateTime expireAt;
 
@@ -41,8 +43,12 @@ public class DocRecycleIndex {
     public void setBizDate(LocalDate bizDate) { this.bizDate = bizDate; }
     public BigDecimal getTotalAmount() { return totalAmount; }
     public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
+    public String getCreatedByName() { return createdByName; }
+    public void setCreatedByName(String createdByName) { this.createdByName = createdByName; }
     public Long getDeletedBy() { return deletedBy; }
     public void setDeletedBy(Long deletedBy) { this.deletedBy = deletedBy; }
+    public String getDeletedByName() { return deletedByName; }
+    public void setDeletedByName(String deletedByName) { this.deletedByName = deletedByName; }
     public LocalDateTime getDeletedAt() { return deletedAt; }
     public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
     public LocalDateTime getExpireAt() { return expireAt; }

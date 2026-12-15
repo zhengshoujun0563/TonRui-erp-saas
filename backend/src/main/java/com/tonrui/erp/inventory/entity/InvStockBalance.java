@@ -21,7 +21,7 @@ public class InvStockBalance {
     private BigDecimal inTransitQty;
     private BigDecimal reservedQty;
     private BigDecimal lastInUnitCost;
-    private Boolean costAbnormal;
+    private Boolean costAbnormalFlag;
     @Version
     private Integer version;
     private LocalDateTime updatedAt;
@@ -48,8 +48,8 @@ public class InvStockBalance {
     public void setReservedQty(BigDecimal reservedQty) { this.reservedQty = reservedQty; }
     public BigDecimal getLastInUnitCost() { return lastInUnitCost; }
     public void setLastInUnitCost(BigDecimal lastInUnitCost) { this.lastInUnitCost = lastInUnitCost; }
-    public Boolean getCostAbnormal() { return costAbnormal; }
-    public void setCostAbnormal(Boolean costAbnormal) { this.costAbnormal = costAbnormal; }
+    public Boolean getCostAbnormalFlag() { return costAbnormalFlag; }
+    public void setCostAbnormalFlag(Boolean costAbnormalFlag) { this.costAbnormalFlag = costAbnormalFlag; }
     public Integer getVersion() { return version; }
     public void setVersion(Integer version) { this.version = version; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

@@ -11,13 +11,14 @@ public class SysIdempotencyKey {
     private Long id;
     private Long tenantId;
     private Long bookId;
-    private String idemKey;
-    private String bizAction;
+    private String idempotencyKey;
+    private String endpoint;
     private String requestHash;
     private String status;
+    private Integer httpStatus;
     private String responseJson;
     private LocalDateTime createdAt;
-    private LocalDateTime expiredAt;
+    private LocalDateTime expireAt;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -25,18 +26,20 @@ public class SysIdempotencyKey {
     public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
     public Long getBookId() { return bookId; }
     public void setBookId(Long bookId) { this.bookId = bookId; }
-    public String getIdemKey() { return idemKey; }
-    public void setIdemKey(String idemKey) { this.idemKey = idemKey; }
-    public String getBizAction() { return bizAction; }
-    public void setBizAction(String bizAction) { this.bizAction = bizAction; }
+    public String getIdempotencyKey() { return idempotencyKey; }
+    public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }
+    public String getEndpoint() { return endpoint; }
+    public void setEndpoint(String endpoint) { this.endpoint = endpoint; }
     public String getRequestHash() { return requestHash; }
     public void setRequestHash(String requestHash) { this.requestHash = requestHash; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Integer getHttpStatus() { return httpStatus; }
+    public void setHttpStatus(Integer httpStatus) { this.httpStatus = httpStatus; }
     public String getResponseJson() { return responseJson; }
     public void setResponseJson(String responseJson) { this.responseJson = responseJson; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getExpiredAt() { return expiredAt; }
-    public void setExpiredAt(LocalDateTime expiredAt) { this.expiredAt = expiredAt; }
+    public LocalDateTime getExpireAt() { return expireAt; }
+    public void setExpireAt(LocalDateTime expireAt) { this.expireAt = expireAt; }
 }

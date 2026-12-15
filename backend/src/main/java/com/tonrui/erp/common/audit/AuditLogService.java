@@ -23,22 +23,23 @@ public class AuditLogService {
         this.objectMapper = objectMapper;
     }
 
-    public void append(String moduleCode, String actionType, String resourceType,
+    public void append(String moduleCode, String actionCode, String resourceType,
                        Long resourceId, String resourceNo, Object beforeObj, Object afterObj) {
         TenantContext ctx = TenantContextHolder.require();
         SysAuditLog log = new SysAuditLog();
         log.setTenantId(ctx.tenantId());
         log.setBookId(ctx.bookId());
-        log.setOperatorId(ctx.memberId());
-        log.setOperatorName(ctx.displayName());
+        log.setTraceId(UUID.randomUUID().toString());
         log.setModuleCode(moduleCode);
-        log.setActionType(actionType);
+        log.setActionCode(actionCode);
         log.setResourceType(resourceType);
         log.setResourceId(resourceId);
         log.setResourceNo(resourceNo);
-        log.setBeforeJson(beforeObj == null ? null : objectMapper.writeValueAsString(beforeObj));
-        log.setAfterJson(afterObj == null ? null : objectMapper.writeValueAsString(afterObj));
-        log.setTraceId(UUID.randomUUID().toString());
+        log.setOperatorId(ctx.memberId());
+        log.setOperatorName(ctx.displayName());
+        log.setSummary(actionCode + " " + resourceType + " " + (resourceNo == null ? "" : resourceNo));
+        log.setBeforeSnapshotJson(beforeObj == null ? null : objectMapper.writeValueAsString(beforeObj));
+        log.setAfterSnapshotJson(afterObj == null ? null : objectMapper.writeValueAsString(afterObj));
         log.setCreatedAt(LocalDateTime.now(ZoneOffset.UTC));
         mapper.insert(log);
     }

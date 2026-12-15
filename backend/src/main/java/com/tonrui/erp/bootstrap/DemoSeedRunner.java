@@ -98,7 +98,7 @@ public class DemoSeedRunner implements ApplicationRunner {
         user.setPasswordHash(passwordEncoder.encode("Admin@123"));
         user.setDisplayName(displayName);
         user.setFailedLoginCount(0);
-        user.setStatus("ENABLED");
+        user.setStatus("ACTIVE");
         user.setCreatedAt(now);
         user.setUpdatedAt(now);
         userMapper.insert(user);
@@ -107,9 +107,9 @@ public class DemoSeedRunner implements ApplicationRunner {
         member.setId(memberId);
         member.setTenantId(tenantId);
         member.setUserId(userId);
-        member.setMemberName(displayName);
+        member.setSeatType("STANDARD");
         member.setIsOwner(true);
-        member.setStatus("ENABLED");
+        member.setStatus("ACTIVE");
         member.setCreatedAt(now);
         member.setUpdatedAt(now);
         memberMapper.insert(member);
@@ -120,7 +120,7 @@ public class DemoSeedRunner implements ApplicationRunner {
         book.setBookCode("MAIN");
         book.setBookName(tenantName + "主账套");
         book.setInitStatus("ENABLED");
-        book.setCurrencyCode("CNY");
+        book.setStatus("ACTIVE");
         book.setVersion(0);
         book.setCreatedAt(now);
         book.setUpdatedAt(now);
@@ -141,8 +141,8 @@ public class DemoSeedRunner implements ApplicationRunner {
         unit.setId(bookId * 10 + 2);
         unit.setTenantId(tenantId);
         unit.setBookId(bookId);
-        unit.setUnitCode("PCS");
         unit.setUnitName("件");
+        unit.setDecimalScale(4);
         unit.setStatus("ENABLED");
         unit.setCreatedAt(now);
         unitMapper.insert(unit);

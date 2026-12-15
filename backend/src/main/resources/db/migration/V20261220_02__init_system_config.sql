@@ -107,7 +107,7 @@ CREATE TABLE sys_code_rule (
     seq_length      INT         NOT NULL DEFAULT 4 COMMENT '流水位数(3~6)',
     seq_start       INT         NOT NULL DEFAULT 1,
     reset_cycle     VARCHAR(16) NOT NULL DEFAULT 'DAY' COMMENT 'DAY/MONTH/NEVER',
-    separator       VARCHAR(4)  NOT NULL DEFAULT '-' COMMENT '无/-/.' ,
+    sep_char        VARCHAR(4)  NOT NULL DEFAULT '-' COMMENT '无/-/.' ,
     auto_fill_gap   TINYINT(1)  NOT NULL DEFAULT 0 COMMENT '首版固定0关闭补空号(防回收站恢复撞号)',
     version         INT         NOT NULL DEFAULT 0,
     updated_by      BIGINT      NULL,

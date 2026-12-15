@@ -42,11 +42,12 @@ class DualTenantAndPostingIntegrationTest {
         registry.add("spring.datasource.username", mysql::getUsername);
         registry.add("spring.datasource.password", mysql::getPassword);
         // 集成测试不依赖外部 Redis，使用内存 Servlet Session 验证服务端双租户隔离与 MySQL 事务
-        registry.add("spring.session.store-type", () -> "none");
         registry.add("spring.autoconfigure.exclude", () ->
                 "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration," +
                 "org.springframework.boot.data.redis.autoconfigure.DataRedisRepositoriesAutoConfiguration," +
-                "org.springframework.boot.session.data.redis.autoconfigure.RedisSessionAutoConfiguration");
+                "org.springframework.boot.data.redis.autoconfigure.health.DataRedisHealthContributorAutoConfiguration," +
+                "org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration," +
+                "org.springframework.boot.session.autoconfigure.SessionAutoConfiguration");
     }
 
     @Autowired

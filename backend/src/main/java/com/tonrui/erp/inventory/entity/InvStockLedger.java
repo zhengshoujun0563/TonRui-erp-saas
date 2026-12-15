@@ -17,7 +17,7 @@ public class InvStockLedger {
     private String docType;
     private Long docId;
     private String docNo;
-    private Long lineId;
+    private Long docLineId;
     private Long warehouseId;
     private Long skuId;
     private String direction;
@@ -27,6 +27,7 @@ public class InvStockLedger {
     private BigDecimal afterQty;
     private BigDecimal afterTotalCost;
     private BigDecimal afterAvgCost;
+    private Long createdBy;
     private LocalDateTime createdAt;
 
     public Long getId() { return id; }
@@ -43,8 +44,8 @@ public class InvStockLedger {
     public void setDocId(Long docId) { this.docId = docId; }
     public String getDocNo() { return docNo; }
     public void setDocNo(String docNo) { this.docNo = docNo; }
-    public Long getLineId() { return lineId; }
-    public void setLineId(Long lineId) { this.lineId = lineId; }
+    public Long getDocLineId() { return docLineId; }
+    public void setDocLineId(Long docLineId) { this.docLineId = docLineId; }
     public Long getWarehouseId() { return warehouseId; }
     public void setWarehouseId(Long warehouseId) { this.warehouseId = warehouseId; }
     public Long getSkuId() { return skuId; }
@@ -63,6 +64,8 @@ public class InvStockLedger {
     public void setAfterTotalCost(BigDecimal afterTotalCost) { this.afterTotalCost = afterTotalCost; }
     public BigDecimal getAfterAvgCost() { return afterAvgCost; }
     public void setAfterAvgCost(BigDecimal afterAvgCost) { this.afterAvgCost = afterAvgCost; }
+    public Long getCreatedBy() { return createdBy; }
+    public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

@@ -11,8 +11,8 @@ public class MstUnit {
     private Long id;
     private Long tenantId;
     private Long bookId;
-    private String unitCode;
     private String unitName;
+    private Integer decimalScale;
     private String status;
     private LocalDateTime createdAt;
 
@@ -22,10 +22,10 @@ public class MstUnit {
     public void setTenantId(Long tenantId) { this.tenantId = tenantId; }
     public Long getBookId() { return bookId; }
     public void setBookId(Long bookId) { this.bookId = bookId; }
-    public String getUnitCode() { return unitCode; }
-    public void setUnitCode(String unitCode) { this.unitCode = unitCode; }
     public String getUnitName() { return unitName; }
     public void setUnitName(String unitName) { this.unitName = unitName; }
+    public Integer getDecimalScale() { return decimalScale; }
+    public void setDecimalScale(Integer decimalScale) { this.decimalScale = decimalScale; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }

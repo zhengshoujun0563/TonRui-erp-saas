@@ -1,12 +1,18 @@
 package com.tonrui.erp;
 
 import com.tonrui.erp.common.config.JacksonConfig;
+import com.tonrui.erp.inventory.entity.InvOtherIn;
+import com.tonrui.erp.inventory.entity.InvOtherInLine;
+import com.tonrui.erp.inventory.service.OtherStockInService;
 import com.tonrui.erp.inventory.service.StockLedgerService;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,7 +37,7 @@ class MovingAverageCostUnitTest {
     }
 
     @Test
-    void jacksonSerializesSnowflakeLongAndBigDecimalAsStrings() {
+    void jacksonSerializesSnowflakeLongAndBigDecimalAsStringsAndRoundTripsDocDetail() {
         JsonMapper.Builder builder = JsonMapper.builder();
         new JacksonConfig().jsonMapperBuilderCustomizer().customize(builder);
         JsonMapper mapper = builder.build();
@@ -43,5 +49,26 @@ class MovingAverageCostUnitTest {
 
         assertThat(json).contains("\"1874512345678901248\"");
         assertThat(json).contains("\"53.333333\"");
+
+        InvOtherIn h = new InvOtherIn();
+        h.setId(1874512345678901248L);
+        h.setBizDate(LocalDate.of(2026, 12, 15));
+        h.setTotalQty(new BigDecimal("100.0000"));
+        h.setTotalAmount(new BigDecimal("5000.00"));
+        h.setStatus("POSTED");
+        h.setPostedAt(LocalDateTime.of(2026, 12, 15, 10, 0));
+
+        InvOtherInLine l = new InvOtherInLine();
+        l.setId(1874512345678901249L);
+        l.setQty(new BigDecimal("100.0000"));
+        l.setUnitCost(new BigDecimal("50.000000"));
+        l.setAmount(new BigDecimal("5000.00"));
+
+        OtherStockInService.DocDetail detail = new OtherStockInService.DocDetail(h, List.of(l), false);
+        String detailJson = mapper.writeValueAsString(detail);
+        OtherStockInService.DocDetail restored = mapper.readValue(detailJson, OtherStockInService.DocDetail.class);
+        assertThat(restored.header().getId()).isEqualTo(1874512345678901248L);
+        assertThat(restored.header().getTotalAmount()).isEqualByComparingTo("5000.00");
+        assertThat(restored.lines()).hasSize(1);
     }
 }
