@@ -39,6 +39,7 @@
 | **第四步：S0+S1 数据契约** | [05-data-model-s0-s1.md](./05-data-model-s0-s1.md) | S0+S1 全部 6 份 Flyway SQL 迁移（45 张表）、双租户复合索引、锁序与新租户种子清单 | 技术架构 / 后端 / 测试 |
 | **第四步：S0+S1 接口契约** | [06-openapi-s0-s1.yaml](./06-openapi-s0-s1.yaml) | 可执行 OpenAPI 3.1 契约（认证/租户/系统配置/权限/三类期初/锁账/回收站/基础档案/S0 其他入库单） | 后端 / 前端 / 测试 |
 | **第五步：代码与发版治理** | [07-git-and-release-workflow.md](./07-git-and-release-workflow.md) | Monorepo 规范、精简 Trunk-Based 分支模型、Conventional Commits、L1~L4 CI 门禁、SemVer 切片发版、Flyway 演进与 Hotfix SOP | PO / 项目统筹 / 全员 |
+| **实时数据库字典** | [08-database-dictionary.md](./08-database-dictionary.md) / [CSV](./08-database-dictionary.csv) | 从现库 `information_schema` 提取的全量 **53 张表、749 个字段**与全部索引/约束明细（同步至最新 `V20261221_09`） | 技术架构 / 后端 / 测试 / 运维 |
 
 ---
 
@@ -48,7 +49,7 @@
 
 | 领域标准名 | 英文模型名 | 好生意参考菜单/常见叫法 | 精确定义与边界 |
 |---|---|---|---|
-| **企业租户** | `Tenant` (`tenant_id`) | 顶栏企业名（如“宣城桐瑞”） | SaaS 商业付费与安全硬隔离边界；截图中无平台租户控制台，由本项目平台层补齐 |
+| **企业租户** | `Tenant` (`tenant_id`) | 顶栏企业名（如“演示企业”） | SaaS 商业付费与安全硬隔离边界；截图中无平台租户控制台，由本项目平台层补齐 |
 | **业务账套** | `Book` (`book_id`) | 账套管理 | 租户内的独立业务核算单元（承载期初、单据、库存、往来与锁账日）；首版 1 租户默认 1 账套，**不等同于租户** |
 | **商品** | `Sku` (`mst_sku`) | 商品 | 最小可独立核算库存与成本的规格实体；含基本计量单位，后续可扩展多单位换算 |
 | **往来单位** | `Partner` (`mst_partner`) | 客户 / 供应商 | 交易对手主数据，按角色标记为客户、供应商或兼任；绑定应收/应付余额与对账单 |

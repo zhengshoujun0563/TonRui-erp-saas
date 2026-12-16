@@ -78,13 +78,13 @@
             <button
               type="button"
               class="tenant-chip"
-              :class="{ active: form.tenantCode === 'XCTR' }"
-              @click="fill('XCTR', 'admin_a')"
+              :class="{ active: form.tenantCode === 'DEMO_A' }"
+              @click="fill('DEMO_A', 'admin_a')"
             >
-              <span class="chip-avatar a">桐</span>
+              <span class="chip-avatar a">演</span>
               <span class="chip-info">
-                <strong>宣城桐瑞商贸</strong>
-                <small>XCTR · 已启用</small>
+                <strong>生意通演示商贸</strong>
+                <small>DEMO_A · 已启用</small>
               </span>
             </button>
             <button
@@ -112,11 +112,14 @@
               </span>
             </button>
           </div>
+          <button type="button" class="platform-login" @click="fill('PLATFORM', 'platform_admin')">
+            平台运营入口（PLATFORM / platform_admin）
+          </button>
         </div>
 
         <el-form :model="form" label-position="top" size="large" class="login-form" @submit.prevent="onSubmit">
           <el-form-item label="企业编码">
-            <el-input v-model="form.tenantCode" placeholder="请输入企业编码，如 XCTR" clearable>
+            <el-input v-model="form.tenantCode" placeholder="请输入企业编码，如 DEMO_A" clearable>
               <template #prefix>
                 <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                   <path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h6" />
@@ -175,7 +178,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const loading = ref(false)
 const form = reactive({
-  tenantCode: 'XCTR',
+  tenantCode: 'DEMO_A',
   username: 'admin_a',
   password: 'Admin@123'
 })
@@ -409,6 +412,16 @@ async function onSubmit() {
   font-weight: 600;
   color: #64748b;
   margin-bottom: 10px;
+}
+
+.platform-login {
+  margin-top: 10px;
+  border: none;
+  background: transparent;
+  color: #1a8cff;
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 0;
 }
 
 .switcher-cards {

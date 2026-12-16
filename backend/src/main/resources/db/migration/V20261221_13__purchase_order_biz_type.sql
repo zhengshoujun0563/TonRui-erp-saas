@@ -1,0 +1,2 @@
+ALTER TABLE pur_order
+    ADD COLUMN biz_type VARCHAR(16) NOT NULL DEFAULT 'NORMAL' COMMENT 'NORMAL普通采购 DIRECT直运采购' AFTER warehouse_id;

@@ -52,7 +52,7 @@ paths:
               type: object
               required: [username, password, tenantCode]
               properties:
-                tenantCode: { type: string, example: XCTR }
+                tenantCode: { type: string, example: DEMO_A }
                 username: { type: string, example: "13800138000" }
                 password: { type: string, format: password }
       responses:

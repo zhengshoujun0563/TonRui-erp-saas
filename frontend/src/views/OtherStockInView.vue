@@ -1,84 +1,164 @@
 <template>
-  <div class="stock-in-page">
-    <!-- 顶部 3 步业务流引导 -->
-    <div class="step-strip">
-      <div class="step-node active">
-        <span class="step-num">1</span>
-        <div>
-          <strong>极速录单草稿</strong>
-          <span>选择入库仓库、商品与成本单价</span>
-        </div>
-      </div>
-      <div class="step-arrow">→</div>
-      <div class="step-node">
-        <span class="step-num">2</span>
-        <div>
-          <strong>原子过账重算成本</strong>
-          <span>携带幂等键防重 · 自动重算移动加权单价</span>
-        </div>
-      </div>
-      <div class="step-arrow">→</div>
-      <div class="step-node">
-        <span class="step-num">3</span>
-        <div>
-          <strong>结存即时同步</strong>
-          <span>已过账单禁删 · 支持受控反审核回冲</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 录单主卡 -->
+  <div class="stock-in-page" v-loading="tplLoading">
+    <!-- 录单主卡（100% 由「单据模板设置 · 其他入库单」实时驱动） -->
     <section class="syt-card editor-card">
       <div class="card-head">
         <div>
-          <h3>新建其他入库单</h3>
-          <p>支持获赠入库、盘盈补录等非采购入库场景，表尾自动汇总数量与成本总额</p>
+          <div class="title-line">
+            <h3>其他入库单</h3>
+            <span class="tpl-ver-tag">模板 v{{ templateVersion }}</span>
+          </div>
+          <p>表头、表体列顺序/宽/必录/默认值、自定义字段、关联带出属性与汇总行均由「单据模板设置」实时控制</p>
         </div>
         <div class="head-actions">
-          <el-button @click="addLine">+ 添加商品行</el-button>
-          <el-button :loading="submitting" @click="saveDraft(false)">仅存草稿</el-button>
-          <el-button type="primary" :loading="submitting" @click="saveDraft(true)">保存并立即过账</el-button>
+          <el-button size="small" @click="goTemplateConfig">⚙ 单据模板设置</el-button>
+          <el-button size="small" @click="goPrintConfig">🖨 打印模板</el-button>
+          <el-button size="small" @click="addLine">+ 添加商品行</el-button>
+          <el-button size="small" :loading="submitting" @click="saveDraft(false)">仅存草稿</el-button>
+          <el-button size="small" type="primary" :loading="submitting" @click="saveDraft(true)">保存并立即过账</el-button>
         </div>
       </div>
 
-      <div class="doc-header-grid">
-        <div class="field-box">
-          <label>业务日期</label>
-          <el-date-picker v-model="header.bizDate" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
-        </div>
-        <div class="field-box">
-          <label>入库仓库</label>
-          <el-select v-model="header.warehouseId" placeholder="请选择入库仓库" style="width: 100%">
+      <!-- 动态表头区（按 layoutConfig.headerCols 与字段 colSpan/sortOrder 渲染） -->
+      <div
+        class="doc-header-grid"
+        :style="{ gridTemplateColumns: `repeat(${layoutConfig.headerCols || 4}, minmax(0, 1fr))` }"
+      >
+        <div
+          v-for="f in headerFields"
+          :key="f.fieldKey"
+          class="field-box"
+          :style="{ gridColumn: `span ${Math.min(f.colSpan || 1, layoutConfig.headerCols || 4)}` }"
+        >
+          <label>
+            <span v-if="f.required" class="req-star">*</span>
+            <span>{{ f.displayName }}</span>
+            <el-tooltip v-if="f.helpTip" :content="f.helpTip" placement="top">
+              <span class="q-tip">?</span>
+            </el-tooltip>
+          </label>
+
+          <!-- 标准核心与业务字段 -->
+          <el-input
+            v-if="f.fieldKey === 'docNo'"
+            v-model="header.docNo"
+            :disabled="docCodingMode !== 'MANUAL'"
+            :placeholder="docCodingMode === 'MANUAL' ? '请输入单据编码' : ''"
+          />
+          <el-date-picker
+            v-else-if="f.fieldKey === 'bizDate'"
+            v-model="header.bizDate"
+            type="date"
+            value-format="YYYY-MM-DD"
+            :disabled="f.readonly"
+            style="width: 100%"
+          />
+          <el-select
+            v-else-if="f.fieldKey === 'warehouseId'"
+            v-model="header.warehouseId"
+            filterable
+            :disabled="f.readonly"
+            placeholder="请选择入库仓库"
+            style="width: 100%"
+          >
             <el-option v-for="w in warehouses" :key="w.id" :label="`${w.warehouseCode} · ${w.warehouseName}`" :value="w.id" />
           </el-select>
-        </div>
-        <div class="field-box">
-          <label>入库原因</label>
-          <el-select v-model="header.reasonEnumCode" style="width: 100%">
-            <el-option label="获赠入库" value="GIFT_IN" />
-            <el-option label="盘盈补录" value="GAIN_IN" />
-            <el-option label="其他调整入库" value="OTHER_IN" />
+          <el-select
+            v-else-if="f.fieldKey === 'reasonEnumCode'"
+            v-model="header.reasonEnumCode"
+            :disabled="f.readonly"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="op in reasonOptions"
+              :key="op.itemCode"
+              :label="op.itemName"
+              :value="op.itemCode"
+            />
           </el-select>
-        </div>
-        <div class="field-box">
-          <label>单据备注</label>
-          <el-input v-model="header.remark" placeholder="选填，如供应商搭赠样品" />
+          <el-select
+            v-else-if="f.fieldKey === 'deptId'"
+            v-model="header.deptId"
+            clearable
+            filterable
+            :disabled="f.readonly"
+            placeholder="选择业务部门"
+            style="width: 100%"
+          >
+            <el-option v-for="d in depts" :key="d.id" :label="`${d.deptCode} · ${d.deptName}`" :value="d.id" />
+          </el-select>
+          <el-select
+            v-else-if="f.fieldKey === 'handlerId'"
+            v-model="header.handlerId"
+            clearable
+            filterable
+            :disabled="f.readonly"
+            placeholder="选择经手人"
+            style="width: 100%"
+          >
+            <el-option v-for="e in employees" :key="e.id" :label="`${e.empCode} · ${e.empName}`" :value="e.id" />
+          </el-select>
+          <el-select
+            v-else-if="f.fieldKey === 'projectId'"
+            v-model="header.projectId"
+            clearable
+            filterable
+            :disabled="f.readonly"
+            placeholder="选择项目"
+            style="width: 100%"
+          >
+            <el-option v-for="p in projects" :key="p.id" :label="`${p.projectCode} · ${p.projectName}`" :value="p.id" />
+          </el-select>
+          <el-input
+            v-else-if="f.fieldKey === 'remark'"
+            v-model="header.remark"
+            :disabled="f.readonly"
+            placeholder="选填，如供应商搭赠样品"
+          />
+          <!-- (+) 展开的关联引用只读字段 -->
+          <el-input
+            v-else-if="f.parentFieldKey"
+            :model-value="resolveHeaderRefAttr(f)"
+            disabled
+            placeholder="选择主档后自动带出"
+          />
+          <!-- 自定义扩展字段（持久化至 header.extJson） -->
+          <DynamicFieldInput
+            v-else
+            v-model="headerExt[f.fieldKey]"
+            :field="f"
+            :enum-map="enumMap"
+          />
         </div>
       </div>
 
+      <!-- 动态表体明细区（按 bodyFields 顺序、列宽、固定列与合计配置渲染） -->
       <vxe-table
         border
-        show-footer
+        :show-footer="memoryConfig.showFooterSummary"
         :footer-data="footerData"
         :data="lines"
+        :size="layoutConfig.tableDensity === 'compact' ? 'mini' : layoutConfig.tableDensity === 'loose' ? 'medium' : 'small'"
         class="doc-grid"
       >
-        <vxe-column type="seq" title="#" width="56" align="center" />
-        <vxe-column field="skuId" title="商品名称 / 编码" min-width="260">
+        <vxe-column type="seq" title="#" width="52" align="center" fixed="left" />
+
+        <vxe-column
+          v-for="col in bodyFields"
+          :key="col.fieldKey"
+          :field="col.fieldKey"
+          :title="col.required ? `* ${col.displayName}` : col.displayName"
+          :width="col.colWidth || 130"
+          :fixed="col.fixedPos === 'LEFT' ? 'left' : col.fixedPos === 'RIGHT' ? 'right' : undefined"
+          :align="col.dataType === 'DECIMAL' ? 'right' : 'left'"
+        >
           <template #default="{ row }">
             <el-select
+              v-if="col.fieldKey === 'skuId'"
               v-model="row.skuId"
               filterable
+              size="small"
+              :disabled="col.readonly"
               placeholder="输入或选择商品"
               style="width: 100%"
               @change="onSkuSelect(row)"
@@ -90,29 +170,76 @@
                 :value="s.id"
               />
             </el-select>
+            <span v-else-if="col.fieldKey === 'skuCode'">{{ skuOf(row.skuId)?.skuCode || '-' }}</span>
+            <span v-else-if="col.fieldKey === 'spec'">{{ skuOf(row.skuId)?.spec || '-' }}</span>
+            <span v-else-if="col.fieldKey === 'unitName'">{{ unitNameOf(row.unitId || skuOf(row.skuId)?.baseUnitId) }}</span>
+            <el-input
+              v-else-if="col.fieldKey === 'qty'"
+              v-model="row.qty"
+              size="small"
+              :disabled="col.readonly"
+              class="num-input"
+            />
+            <el-input
+              v-else-if="col.fieldKey === 'unitCost'"
+              v-model="row.unitCost"
+              size="small"
+              :disabled="col.readonly"
+              class="num-input"
+            />
+            <span v-else-if="col.fieldKey === 'amount'" class="line-amount num">¥ {{ calcLineAmount(row) }}</span>
+            <el-input
+              v-else-if="col.fieldKey === 'remark'"
+              v-model="row.remark"
+              size="small"
+              :disabled="col.readonly"
+              placeholder="行备注"
+            />
+            <span v-else-if="col.parentFieldKey">{{ resolveBodyRefAttr(row, col) }}</span>
+            <DynamicFieldInput
+              v-else
+              v-model="row.ext[col.fieldKey]"
+              :field="col"
+              :enum-map="enumMap"
+              size="small"
+            />
           </template>
         </vxe-column>
-        <vxe-column field="qty" title="入库数量" width="150" align="right">
-          <template #default="{ row }">
-            <el-input v-model="row.qty" class="num-input" />
-          </template>
-        </vxe-column>
-        <vxe-column field="unitCost" title="单位成本 (元)" width="160" align="right">
-          <template #default="{ row }">
-            <el-input v-model="row.unitCost" class="num-input" />
-          </template>
-        </vxe-column>
-        <vxe-column field="amount" title="行金额 (元)" width="150" align="right">
-          <template #default="{ row }">
-            <span class="line-amount num">¥ {{ calcLineAmount(row) }}</span>
-          </template>
-        </vxe-column>
-        <vxe-column title="操作" width="84" align="center">
+
+        <vxe-column title="操作" width="76" align="center" fixed="right">
           <template #default="{ rowIndex }">
             <el-button link type="danger" :disabled="lines.length <= 1" @click="lines.splice(rowIndex, 1)">删除</el-button>
           </template>
         </vxe-column>
       </vxe-table>
+
+      <!-- 动态表尾区 -->
+      <div
+        v-if="footerFields.length > 0"
+        class="doc-footer-grid"
+        :style="{ gridTemplateColumns: `repeat(${layoutConfig.footerCols || 4}, minmax(0, 1fr))` }"
+      >
+        <div
+          v-for="f in footerFields"
+          :key="f.fieldKey"
+          class="footer-field-item"
+          :style="{ gridColumn: `span ${Math.min(f.colSpan || 1, layoutConfig.footerCols || 4)}` }"
+        >
+          <span class="ff-label">{{ f.displayName }}：</span>
+          <template v-if="f.fieldKey === 'remark'">
+            <el-input v-model="header.remark" size="small" :disabled="f.readonly" placeholder="表尾备注" style="flex: 1" />
+          </template>
+          <template v-else-if="f.fieldKey === 'createdByName'">
+            <span class="ff-val">{{ auth.user?.displayName || '演示管理员' }}</span>
+          </template>
+          <template v-else-if="f.isCustom">
+            <DynamicFieldInput v-model="headerExt[f.fieldKey]" :field="f" :enum-map="enumMap" size="small" style="flex: 1" />
+          </template>
+          <template v-else>
+            <span class="ff-val">—</span>
+          </template>
+        </div>
+      </div>
     </section>
 
     <!-- 下方双栏：历史单据 & 实时库存结存 -->
@@ -149,8 +276,9 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="185" align="right">
+          <el-table-column label="操作" width="215" align="right">
             <template #default="{ row }">
+              <el-button link type="info" @click="printDoc(row.id)">打印</el-button>
               <el-button v-if="row.status === 'DRAFT'" link type="primary" @click="submitDoc(row.id)">提交</el-button>
               <el-button v-if="row.status === 'PENDING_AUDIT'" link type="success" @click="postDoc(row.id)">审通过账</el-button>
               <el-button v-if="row.status === 'POSTED'" link type="warning" @click="unpostDoc(row.id)">反审核</el-button>
@@ -202,53 +330,156 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { http, newIdempotencyKey, type ApiResponse, type PageResult } from '../api/http'
+import { reserveDocumentNo } from '../api/docNo'
+import { http, newIdempotencyKey, type ApiResponse } from '../api/http'
+import { useAuthStore } from '../stores/auth'
+import DynamicFieldInput from '../components/DynamicFieldInput.vue'
+import { openPrintWindow, type SysPrintTemplateDTO } from '../utils/printEngine'
+import { parseExtJson } from '../composables/useCustomFields'
+import {
+  loadDocMemory,
+  resolveTemplateDefault,
+  saveDocMemory,
+  useDocTemplate,
+  type DocTemplateField
+} from '../composables/useDocTemplate'
 
-interface Warehouse { id: string; warehouseCode: string; warehouseName: string }
-interface SkuOption { id: string; skuCode: string; skuName: string; baseUnitId: string; refPurchasePrice: string | null }
-interface DraftLine { skuId: string; unitId: string; qty: string; unitCost: string }
-interface DocHeader { id: string; docNo: string; bizDate: string; warehouseId: string; totalQty: string; totalAmount: string; status: string }
-interface StockBalance { warehouseId: string; skuId: string; onHandQty: string; avgUnitCost: string; totalCost: string }
+defineOptions({ name: 'OtherStockInView' })
 
-const warehouses = ref<Warehouse[]>([])
-const skus = ref<SkuOption[]>([])
-const docs = ref<DocHeader[]>([])
-const balances = ref<StockBalance[]>([])
+const router = useRouter()
+const auth = useAuthStore()
+
+// 接入全系统统一单据模板消费引擎
+const {
+  loading: tplLoading,
+  enumMap,
+  templateVersion,
+  headerFields,
+  bodyFields,
+  footerFields,
+  memoryConfig,
+  layoutConfig,
+  load: loadTemplate,
+  validateForm
+} = useDocTemplate('INV_OTHER_IN')
+
+const warehouses = ref<any[]>([])
+const skus = ref<any[]>([])
+const units = ref<any[]>([])
+const depts = ref<any[]>([])
+const employees = ref<any[]>([])
+const projects = ref<any[]>([])
+const docs = ref<any[]>([])
+const balances = ref<any[]>([])
 const loading = ref(false)
 const submitting = ref(false)
+const docCodingMode = ref('AUTO')
 
-const header = reactive({
+const header = reactive<Record<string, any>>({
+  docNo: '',
   bizDate: new Date().toISOString().slice(0, 10),
   warehouseId: '',
   reasonEnumCode: 'GIFT_IN',
+  deptId: null,
+  handlerId: null,
+  projectId: null,
   remark: ''
 })
 
-const lines = ref<DraftLine[]>([{ skuId: '', unitId: '', qty: '10', unitCost: '50.00' }])
+const headerExt = reactive<Record<string, any>>({})
 
-function warehouseName(id: string) {
-  return warehouses.value.find((w) => w.id === id)?.warehouseName || `仓库#${id}`
+interface DraftLine {
+  skuId: string
+  unitId: string
+  qty: string
+  unitCost: string
+  remark: string
+  ext: Record<string, any>
 }
 
-function skuName(id: string) {
-  return skus.value.find((s) => s.id === id)?.skuName || `商品#${id}`
+function makeEmptyLine(): DraftLine {
+  const ext: Record<string, any> = {}
+  for (const col of bodyFields.value) {
+    if (col.isCustom && col.defaultValue) {
+      ext[col.fieldKey] = resolveTemplateDefault(col.defaultValue, auth.user?.displayName)
+    }
+  }
+  return { skuId: '', unitId: '', qty: '1', unitCost: '0.00', remark: '', ext }
 }
 
-function skuCode(id: string) {
-  return skus.value.find((s) => s.id === id)?.skuCode || ''
+const lines = ref<DraftLine[]>([{ skuId: '', unitId: '', qty: '10', unitCost: '50.00', remark: '', ext: {} }])
+
+const reasonOptions = computed(() => {
+  const fromEnum = enumMap.value['OTHER_IN_REASON']
+  if (fromEnum && fromEnum.length > 0) return fromEnum
+  return [
+    { itemCode: 'GIFT_IN', itemName: '获赠入库' },
+    { itemCode: 'GAIN_IN', itemName: '盘盈补录' },
+    { itemCode: 'OTHER_IN', itemName: '其他调整入库' }
+  ]
+})
+
+function warehouseOf(id: any) {
+  return warehouses.value.find((w) => String(w.id) === String(id))
+}
+function warehouseName(id: any) {
+  return warehouseOf(id)?.warehouseName || `仓库#${id}`
+}
+function skuOf(id: any) {
+  return skus.value.find((s) => String(s.id) === String(id))
+}
+function skuName(id: any) {
+  return skuOf(id)?.skuName || `商品#${id}`
+}
+function skuCode(id: any) {
+  return skuOf(id)?.skuCode || ''
+}
+function unitNameOf(id: any) {
+  return units.value.find((u) => String(u.id) === String(id))?.unitName || '-'
+}
+
+function resolveHeaderRefAttr(f: DocTemplateField): string {
+  const parent = f.parentFieldKey || ''
+  const attr = f.fieldKey.replace(`${parent}_`, '')
+  if (parent === 'warehouseId') return warehouseOf(header.warehouseId)?.[attr] || ''
+  if (parent === 'deptId') return depts.value.find((d) => d.id === header.deptId)?.[attr] || ''
+  if (parent === 'handlerId') return employees.value.find((e) => e.id === header.handlerId)?.[attr] || ''
+  if (parent === 'projectId') return projects.value.find((p) => p.id === header.projectId)?.[attr] || ''
+  return ''
+}
+
+function resolveBodyRefAttr(row: DraftLine, col: DocTemplateField): string {
+  const parent = col.parentFieldKey || ''
+  const attr = col.fieldKey.replace(`${parent}_`, '')
+  if (parent === 'skuId') {
+    const val = skuOf(row.skuId)?.[attr]
+    return val !== undefined && val !== null ? String(val) : '-'
+  }
+  return '-'
 }
 
 function calcLineAmount(row: DraftLine): string {
-  const q = Number(row.qty || 0)
-  const p = Number(row.unitCost || 0)
-  return (q * p).toFixed(2)
+  return (Number(row.qty || 0) * Number(row.unitCost || 0)).toFixed(2)
 }
 
 const footerData = computed(() => {
-  const totalQty = lines.value.reduce((acc, r) => acc + Number(r.qty || 0), 0).toFixed(2)
-  const totalAmt = lines.value.reduce((acc, r) => acc + Number(calcLineAmount(r)), 0).toFixed(2)
-  return [{ skuId: '本单合计', qty: totalQty, amount: `¥ ${totalAmt}` }]
+  const row: Record<string, string> = {}
+  const firstCol = bodyFields.value[0]?.fieldKey || 'skuId'
+  row[firstCol] = '本单合计'
+  for (const col of bodyFields.value) {
+    if (!col.showSum) continue
+    if (col.fieldKey === 'qty' && memoryConfig.value.showQtySum) {
+      row.qty = lines.value.reduce((acc, r) => acc + Number(r.qty || 0), 0).toFixed(2)
+    } else if (col.fieldKey === 'amount' && memoryConfig.value.showAmountSum) {
+      const amt = lines.value.reduce((acc, r) => acc + Number(calcLineAmount(r)), 0).toFixed(2)
+      row.amount = `¥ ${amt}`
+    } else if (col.isCustom && col.dataType === 'DECIMAL') {
+      row[col.fieldKey] = lines.value.reduce((acc, r) => acc + Number(r.ext?.[col.fieldKey] || 0), 0).toFixed(2)
+    }
+  }
+  return [row]
 })
 
 const totalStockCost = computed(() =>
@@ -258,12 +489,69 @@ const totalStockCost = computed(() =>
   })
 )
 
+function goTemplateConfig() {
+  router.push({ path: '/system/voucher-config', query: { docType: 'INV_OTHER_IN' } })
+}
+
+function goPrintConfig() {
+  router.push({ path: '/system/print-templates', query: { docType: 'INV_OTHER_IN' } })
+}
+
+async function printDoc(id: string) {
+  const [tplRes, detailRes] = await Promise.all([
+    http.get<ApiResponse<SysPrintTemplateDTO[]>>('/system/print-templates', { params: { docType: 'INV_OTHER_IN' } }),
+    http.get<ApiResponse<{ header: any; lines: any[] }>>(`/other-stock-ins/${id}`)
+  ])
+  const templates = tplRes.data.data || []
+  const tpl = templates.find((t) => t.isDefault) || templates[0]
+  if (!tpl) return ElMessage.warning('尚未配置该单据的打印模板')
+  const h = detailRes.data.data?.header || {}
+  const ext = parseExtJson(h.extJson)
+  const reasonHit = reasonOptions.value.find((op) => op.itemCode === h.reasonEnumCode)
+  const payload = {
+    companyName: auth.user?.tenantName || '生意通演示商贸有限公司',
+    header: {
+      ...ext,
+      docNo: h.docNo,
+      bizDate: h.bizDate,
+      warehouseId: warehouseName(h.warehouseId),
+      reasonEnumCode: reasonHit?.itemName || h.reasonEnumCode || '',
+      deptId: depts.value.find((d) => String(d.id) === String(ext.deptId))?.deptName || '',
+      handlerId: employees.value.find((e) => String(e.id) === String(h.handlerId))?.empName || '',
+      projectId: projects.value.find((p) => String(p.id) === String(ext.projectId))?.projectName || '',
+      remark: h.remark || ''
+    },
+    lines: (detailRes.data.data?.lines || []).map((l: any) => ({
+      ...parseExtJson(l.extJson),
+      skuId: skuName(l.skuId),
+      skuCode: skuCode(l.skuId),
+      spec: skuOf(l.skuId)?.spec || '',
+      unitName: unitNameOf(l.unitId),
+      qty: Number(l.qty || 0).toFixed(2),
+      unitCost: Number(l.unitCost || 0).toFixed(2),
+      amount: Number(l.amount || 0).toFixed(2),
+      remark: l.remark || ''
+    })),
+    footer: {
+      createdByName: auth.user?.displayName || '演示管理员',
+      createdAt: h.createdAt || '',
+      approvedByName: h.status === 'POSTED' ? auth.user?.displayName || '已审核' : '待审核',
+      approvedAt: h.postedAt || '',
+      signReceiver: '________________',
+      remark: h.remark || ''
+    },
+    totalAmount: Number(h.totalAmount || 0)
+  }
+  const ok = openPrintWindow(tpl, payload)
+  if (!ok) ElMessage.warning('浏览器拦截了弹出打印窗口，请允许弹窗后重试')
+}
+
 function addLine() {
-  lines.value.push({ skuId: '', unitId: '', qty: '1', unitCost: '0.00' })
+  lines.value.push(makeEmptyLine())
 }
 
 function onSkuSelect(row: DraftLine) {
-  const matched = skus.value.find((s) => s.id === row.skuId)
+  const matched = skuOf(row.skuId)
   if (matched) {
     row.unitId = matched.baseUnitId
     if (matched.refPurchasePrice) {
@@ -272,25 +560,70 @@ function onSkuSelect(row: DraftLine) {
   }
 }
 
-async function saveDraft(postImmediately: boolean) {
-  if (!header.warehouseId) {
-    ElMessage.warning('请先选择入库仓库')
-    return
+function applyTemplateDefaultsAndMemory() {
+  const mem = loadDocMemory('INV_OTHER_IN')
+  if (memoryConfig.value.rememberWarehouse && mem.warehouseId) {
+    header.warehouseId = mem.warehouseId
   }
+  if (memoryConfig.value.rememberHandler && mem.handlerId) {
+    header.handlerId = mem.handlerId
+  }
+  if (memoryConfig.value.rememberDept && mem.deptId) {
+    header.deptId = mem.deptId
+  }
+  for (const f of headerFields.value) {
+    if (!f.defaultValue) continue
+    const val = resolveTemplateDefault(f.defaultValue, auth.user?.displayName)
+    if (f.isCustom) {
+      if (headerExt[f.fieldKey] === undefined) headerExt[f.fieldKey] = val
+    } else if (!header[f.fieldKey]) {
+      header[f.fieldKey] = val
+    }
+  }
+}
+
+async function saveDraft(postImmediately: boolean) {
   const validLines = lines.value.filter((l) => l.skuId && Number(l.qty) > 0)
   if (validLines.length === 0) {
-    ElMessage.warning('请至少选择 1 个商品且数量大于 0')
-    return
+    return ElMessage.warning('请至少选择 1 个商品且数量大于 0')
   }
+  const err = validateForm(header, headerExt, validLines)
+  if (err) {
+    return ElMessage.warning(err)
+  }
+
   submitting.value = true
   try {
+    const extPayload: Record<string, any> = { ...headerExt }
+    if (header.deptId) extPayload.deptId = header.deptId
+    if (header.projectId) extPayload.projectId = header.projectId
+
     const res = await http.post<ApiResponse<{ header: { id: string } }>>('/other-stock-ins', {
+      docNo: header.docNo || undefined,
       bizDate: header.bizDate,
       warehouseId: header.warehouseId,
-      reasonEnumCode: header.reasonEnumCode,
+      reasonEnumCode: header.reasonEnumCode || 'OTHER_IN',
+      handlerId: header.handlerId || undefined,
       remark: header.remark || undefined,
-      lines: validLines
+      templateVersion: templateVersion.value,
+      extJson: Object.keys(extPayload).length ? JSON.stringify(extPayload) : undefined,
+      lines: validLines.map((l) => ({
+        skuId: l.skuId,
+        unitId: l.unitId || skuOf(l.skuId)?.baseUnitId,
+        qty: l.qty,
+        unitCost: l.unitCost,
+        remark: l.remark || undefined,
+        extJson: Object.keys(l.ext || {}).length ? JSON.stringify(l.ext) : undefined
+      }))
     })
+
+    // 按「记忆和汇总设置」写入本次偏好
+    saveDocMemory('INV_OTHER_IN', {
+      warehouseId: header.warehouseId,
+      handlerId: header.handlerId,
+      deptId: header.deptId
+    })
+
     const newId = res.data.data?.header?.id
     if (postImmediately && newId) {
       await http.post(`/other-stock-ins/${newId}/post`, null, {
@@ -300,8 +633,10 @@ async function saveDraft(postImmediately: boolean) {
     } else {
       ElMessage.success('草稿单保存成功')
     }
+    header.docNo = ''
     header.remark = ''
-    lines.value = [{ skuId: '', unitId: '', qty: '10', unitCost: '50.00' }]
+    lines.value = [makeEmptyLine()]
+    await reserveNo()
     await loadAll()
   } finally {
     submitting.value = false
@@ -342,246 +677,180 @@ async function deleteDraft(id: string) {
 async function loadAll() {
   loading.value = true
   try {
-    const [wRes, sRes, dRes, bRes] = await Promise.all([
-      http.get<ApiResponse<Warehouse[]>>('/warehouses'),
-      http.get<ApiResponse<PageResult<SkuOption>>>('/skus', { params: { page: 1, size: 100 } }),
-      http.get<ApiResponse<PageResult<DocHeader>>>('/other-stock-ins', { params: { page: 1, size: 50 } }),
-      http.get<ApiResponse<StockBalance[]>>('/stock-balances')
+    const [wRes, sRes, uRes, deptRes, empRes, projRes, dRes, bRes] = await Promise.all([
+      http.get<ApiResponse<any[]>>('/warehouses'),
+      http.get<ApiResponse<any>>('/skus', { params: { page: 1, size: 200 } }),
+      http.get<ApiResponse<any[]>>('/units'),
+      http.get<ApiResponse<any[]>>('/departments'),
+      http.get<ApiResponse<any[]>>('/employees'),
+      http.get<ApiResponse<any[]>>('/projects'),
+      http.get<ApiResponse<any>>('/other-stock-ins', { params: { page: 1, size: 50 } }),
+      http.get<ApiResponse<any[]>>('/stock-balances')
     ])
-    warehouses.value = wRes.data.data
+    warehouses.value = wRes.data.data || []
+    skus.value = sRes.data.data?.items || []
+    units.value = uRes.data.data || []
+    depts.value = deptRes.data.data || []
+    employees.value = empRes.data.data || []
+    projects.value = projRes.data.data || []
+    docs.value = dRes.data.data?.items || []
+    balances.value = bRes.data.data || []
     if (!header.warehouseId && warehouses.value.length > 0) {
       header.warehouseId = warehouses.value[0].id
     }
-    skus.value = sRes.data.data.items
-    docs.value = dRes.data.data.items
-    balances.value = bRes.data.data
   } finally {
     loading.value = false
   }
 }
 
-onMounted(loadAll)
+async function reserveNo() {
+  const reserved = await reserveDocumentNo('INV_OTHER_IN', header.bizDate)
+  docCodingMode.value = reserved.codingMode || 'AUTO'
+  header.docNo = reserved.docNo || ''
+}
+
+onMounted(async () => {
+  await loadTemplate()
+  await loadAll()
+  applyTemplateDefaultsAndMemory()
+  await reserveNo()
+})
 </script>
 
 <style scoped>
 .stock-in-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
-
-.step-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 20px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, #ffffff 0%, #f5f9ff 100%);
-  border: 1px solid rgba(37, 99, 235, 0.1);
-  box-shadow: var(--syt-shadow-sm);
-}
-
-.step-node {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  flex: 1;
-}
-
-.step-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  color: #475569;
-  font-size: 13px;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.step-node.active .step-num {
-  background: linear-gradient(135deg, #2563eb, #0ea5e9);
-  color: #ffffff;
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
-}
-
-.step-node strong {
-  display: block;
-  font-size: 13.5px;
-  color: #0f172a;
-}
-
-.step-node span {
-  display: block;
-  font-size: 11.5px;
-  color: #64748b;
-  margin-top: 2px;
-}
-
-.step-arrow {
-  color: #cbd5e1;
-  font-weight: 700;
-}
-
 .editor-card,
 .list-card {
-  padding: 20px 22px;
+  padding: 18px 20px;
 }
-
 .card-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 18px;
-}
-
-.card-head.compact {
   margin-bottom: 14px;
 }
-
+.card-head.compact {
+  margin-bottom: 12px;
+}
+.title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .card-head h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
   color: #0f172a;
 }
-
+.tpl-ver-tag {
+  font-size: 11px;
+  color: #1890ff;
+  background: #edf6ff;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
 .card-head p {
   margin: 4px 0 0;
-  font-size: 12.5px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: #64748b;
 }
-
 .head-actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-
 .doc-header-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 12px 14px;
+  margin-bottom: 14px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: #f8fafc;
-  border: 1px solid #eef2f7;
+  border: 1px solid #e6ebf3;
 }
-
 .field-box label {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 3px;
   font-size: 12px;
   font-weight: 600;
   color: #475569;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
-
+.req-star {
+  color: #ef4444;
+}
+.q-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid #94a3b8;
+  color: #64748b;
+  font-size: 10px;
+  cursor: help;
+}
+.doc-footer-grid {
+  display: grid;
+  gap: 10px 16px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fafbfd;
+  border: 1px solid #edf1f7;
+  border-radius: 6px;
+}
+.footer-field-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+.ff-label {
+  color: #6b7280;
+  white-space: nowrap;
+}
+.ff-val {
+  color: #1f2937;
+  font-weight: 500;
+}
 .num-input :deep(.el-input__inner) {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-
 .line-amount {
   font-weight: 700;
   color: #1d4ed8;
 }
-
 .bottom-grid {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
-
-.doc-no {
-  font-weight: 700;
-  color: #0f172a;
-  font-size: 13px;
-}
-
-.doc-date {
-  font-size: 12px;
-  color: #94a3b8;
-  margin-top: 2px;
-}
-
-.amt-bold {
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.qty-sub {
-  font-size: 12px;
-  color: #94a3b8;
-}
-
+.doc-no { font-weight: 700; color: #0f172a; font-size: 13px; }
+.doc-date { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+.amt-bold { font-weight: 700; color: #0f172a; }
+.qty-sub { font-size: 12px; color: #94a3b8; }
 .doc-status {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
+  display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
 }
-
-.doc-status.posted {
-  background: #ecfdf5;
-  color: #047857;
-}
-
-.doc-status.draft {
-  background: #fffbeb;
-  color: #b45309;
-}
-
-.doc-status.pending {
-  background: #eff6ff;
-  color: #1d4ed8;
-}
-
+.doc-status.posted { background: #ecfdf5; color: #059669; }
+.doc-status.pending { background: #fff7ed; color: #d97706; }
+.doc-status.draft { background: #f1f5f9; color: #475569; }
 .cost-total-pill {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  font-size: 12.5px;
-  font-weight: 700;
+  background: #edf6ff; color: #096dd9; padding: 4px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 700;
 }
-
-.bal-sku {
-  font-weight: 700;
-  color: #0f172a;
-  font-size: 13.5px;
-}
-
-.bal-wh {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 3px;
-  font-size: 11.5px;
-  color: #94a3b8;
-}
-
-.wh-tag {
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-weight: 600;
-}
-
-.cost-strong {
-  color: #059669;
-}
-
-@media (max-width: 1180px) {
-  .doc-header-grid { grid-template-columns: repeat(2, 1fr); }
-  .bottom-grid { grid-template-columns: 1fr; }
-  .step-strip { flex-direction: column; align-items: flex-start; }
-  .step-arrow { display: none; }
-}
+.bal-sku { font-weight: 600; color: #0f172a; }
+.bal-wh { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: #64748b; }
+.wh-tag { background: #f1f5f9; padding: 1px 6px; border-radius: 4px; color: #334155; }
+.cost-strong { color: #096dd9; }
 </style>

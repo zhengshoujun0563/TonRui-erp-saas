@@ -11,10 +11,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.tonrui</groupId>
-    <artifactId>tonrui-erp-backend</artifactId>
+    <groupId>com.shengyitong</groupId>
+    <artifactId>shengyitong-erp-backend</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>TonRui ERP SaaS Backend</name>
+    <name>ShengYiTong ERP SaaS Backend</name>
     <description>Multi-tenant ERP SaaS modular monolith (S0 Walking Skeleton)</description>
 
     <properties>

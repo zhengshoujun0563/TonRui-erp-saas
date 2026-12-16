@@ -1,0 +1,750 @@
+﻿所属域,表名,表中文注释,隔离级别,序号,字段名,字段类型,允许空,键类型,默认值,业务说明
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,1,id,bigint,NO,PK,,租户ID(雪花)
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,2,tenant_code,varchar(32),NO,UK,,租户唯一编码
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,3,tenant_name,varchar(128),NO,,,企业名称
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,4,taxpayer_type,varchar(16),NO,,GENERAL,"GENERAL=一般纳税人, SMALL=小规模"
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,5,plan_code,varchar(32),NO,,STANDARD,套餐编码
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,6,max_seats,int,NO,,10,购买标准席位上限
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,7,expire_at,datetime(3),NO,,,服务到期时间(UTC)
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,8,status,varchar(16),NO,,ACTIVE,ACTIVE/DISABLED/EXPIRED
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,9,version,int,NO,,0,乐观锁版本号
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,10,created_by,bigint,YES,,NULL,创建人用户ID
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,11,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,12,updated_by,bigint,YES,,NULL,最后修改人用户ID
+一、平台租户与四维安全域（Platform & Security）,plt_tenant,SaaS企业租户,平台全局（无 tenant_id）,13,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,2,username,varchar(64),NO,UK,,登录账号(手机号/邮箱)
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,3,mobile,varchar(20),YES,IDX,NULL,手机号
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,4,display_name,varchar(64),NO,,,显示名称
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,5,password_hash,varchar(128),NO,,,BCrypt/Argon2哈希
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,6,failed_login_count,int,NO,,0,—
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,7,locked_until,datetime(3),YES,,NULL,连续输错5次锁定15分钟
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,8,status,varchar(16),NO,,ACTIVE,ACTIVE/DISABLED
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,9,version,int,NO,,0,乐观锁版本号
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,plt_user,平台用户账号,平台全局（无 tenant_id）,11,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,0,租户级登录事件填0
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,4,trace_id,varchar(64),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,5,module_code,varchar(32),NO,,,AUTH/SYSTEM/MASTER/PURCHASE/SALES/INVENTORY/FINANCE
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,6,action_code,varchar(64),NO,,,如 DOC_POST/PERIOD_UNLOCK/ROLE_UPDATE/AUTH_403
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,7,resource_type,varchar(32),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,8,resource_id,bigint,YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,9,resource_no,varchar(64),YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,10,biz_date,date,YES,,NULL,业务日期（YYYY-MM-DD）
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,11,operator_id,bigint,NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,12,operator_name,varchar(64),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,13,operator_mobile,varchar(20),YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,14,client_ip,varchar(64),YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,15,client_device,varchar(128),YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,16,summary,varchar(255),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,17,before_snapshot_json,json,YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,18,after_snapshot_json,json,YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_audit_log,不可篡改操作审计日志,双边界（tenant_id + book_id）,19,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,1,id,bigint,NO,PK,,账套ID(book_id)
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,3,book_code,varchar(32),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,4,book_name,varchar(128),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,5,init_status,varchar(16),NO,,UNINITIALIZED,UNINITIALIZED/DRAFT_INIT/ENABLED
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,6,init_cutoff_date,date,YES,,NULL,"期初截止日(如2026-11-30, 次日起记账)"
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,7,book_start_date,date,YES,,NULL,"开账日(=init_cutoff_date+1天, 如2026-12-01)"
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,8,locked_until_date,date,YES,,NULL,当前业务锁账水位线(启用期初默认=init_cutoff_date)
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,9,enabled_at,datetime(3),YES,,NULL,正式启用时间
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,10,enabled_by,bigint,YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,11,status,varchar(16),NO,,ACTIVE,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,12,version,int,NO,,0,乐观锁版本号
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,13,created_by,bigint,YES,,NULL,创建人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,14,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,15,updated_by,bigint,YES,,NULL,最后修改人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_book,业务账套,租户级（tenant_id）,16,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,4,idempotency_key,varchar(64),NO,,,请求头Idempotency-Key(UUID)
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,5,endpoint,varchar(128),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,6,request_hash,char(64),NO,,,SHA-256请求体摘要
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,7,status,varchar(16),NO,,,PROCESSING/SUCCEEDED/FAILED
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,8,http_status,int,YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,9,response_json,json,YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_idempotency_key,接口幂等防重表,双边界（tenant_id + book_id）,11,expire_at,datetime(3),NO,IDX,,默认保留7天
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,2,tenant_id,bigint,NO,UK,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,3,enabled,tinyint(1),NO,,0,—
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,4,weekdays_mask,varchar(32),NO,,"1,2,3,4,5,6,7",允许星期
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,5,start_time,char(5),NO,,00:00,HH:mm
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,6,end_time,char(5),NO,,23:59,HH:mm
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,7,apply_mode,varchar(16),NO,,ALL,ALL/SELECTED/EXCEPT
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,8,member_ids_json,json,YES,,NULL,—
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,9,session_timeout_min,int,NO,,120,—
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,10,version,int,NO,,0,乐观锁版本号
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,11,updated_by,bigint,YES,,NULL,最后修改人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_login_time_rule,安全登录时间与会话策略,租户级（tenant_id）,12,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,4,subject_type,varchar(16),NO,,,ROLE/MEMBER
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,5,subject_id,bigint,NO,,,role_id 或 member_id
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,6,resource_type,varchar(32),NO,,,WAREHOUSE/DEPARTMENT/SALESMAN/PARTNER/DOCUMENT
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,7,scope_mode,varchar(16),NO,,,ALL/SELF_ONLY/DEPT_ONLY/SPECIFIED
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,8,target_ids_json,json,YES,,NULL,SPECIFIED时授权ID列表
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,10,updated_by,bigint,YES,,NULL,最后修改人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_member_data_scope,数据范围权限,双边界（tenant_id + book_id）,11,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,4,subject_type,varchar(16),NO,,,ROLE/MEMBER
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,5,subject_id,bigint,NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,6,field_group,varchar(32),NO,,,PURCHASE_PRICE/INVENTORY_COST/GROSS_PROFIT/CONTACT_MOBILE
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,7,can_view,tinyint(1),NO,,0,"0=脱敏显示*或null, 1=明文可见"
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,8,updated_by,bigint,YES,,NULL,最后修改人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_member_field_perm,敏感字段可见权限,双边界（tenant_id + book_id）,9,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_member_role,成员角色绑定,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_member_role,成员角色绑定,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_member_role,成员角色绑定,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+一、平台租户与四维安全域（Platform & Security）,sys_member_role,成员角色绑定,双边界（tenant_id + book_id）,4,member_id,bigint,NO,,,租户成员ID（关联 sys_tenant_member.id）
+一、平台租户与四维安全域（Platform & Security）,sys_member_role,成员角色绑定,双边界（tenant_id + book_id）,5,role_id,bigint,NO,,,角色ID（关联 sys_role.id）
+一、平台租户与四维安全域（Platform & Security）,sys_member_role,成员角色绑定,双边界（tenant_id + book_id）,6,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,4,role_code,varchar(32),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,5,role_name,varchar(64),NO,,,—
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,6,is_preset,tinyint(1),NO,,0,—
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,7,is_immutable,tinyint(1),NO,,0,1=老板角色最高权限不可修改
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,8,status,varchar(16),NO,,ACTIVE,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,10,created_by,bigint,YES,,NULL,创建人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,11,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,12,updated_by,bigint,YES,,NULL,最后修改人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_role,账套角色,双边界（tenant_id + book_id）,13,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_role_permission,角色功能权限,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_role_permission,角色功能权限,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_role_permission,角色功能权限,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+一、平台租户与四维安全域（Platform & Security）,sys_role_permission,角色功能权限,双边界（tenant_id + book_id）,4,role_id,bigint,NO,,,角色ID（关联 sys_role.id）
+一、平台租户与四维安全域（Platform & Security）,sys_role_permission,角色功能权限,双边界（tenant_id + book_id）,5,perm_code,varchar(64),NO,,,格式 模块:资源:动作 如 purchase:receipt:post
+一、平台租户与四维安全域（Platform & Security）,sys_role_permission,角色功能权限,双边界（tenant_id + book_id）,6,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,3,user_id,bigint,NO,,,平台用户ID（关联 plt_user.id）
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,4,employee_id,bigint,YES,,NULL,关联部门员工档案 mst_employee.id
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,5,seat_type,varchar(16),NO,,STANDARD,STANDARD=标准用户
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,6,is_owner,tinyint(1),NO,,0,是否企业创始人/不可撤销最后老板
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,7,status,varchar(16),NO,,ACTIVE,ACTIVE/DISABLED
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,8,version,int,NO,,0,乐观锁版本号
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,9,created_by,bigint,YES,,NULL,创建人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,11,updated_by,bigint,YES,,NULL,最后修改人用户ID
+一、平台租户与四维安全域（Platform & Security）,sys_tenant_member,企业租户成员,租户级（tenant_id）,12,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,4,module_code,varchar(32),NO,,,PURCHASE/SALES/INVENTORY/FINANCE
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,5,doc_type,varchar(32),NO,,,PO/PUR_RECEIPT/PUR_RETURN/SO/SAL_DELIVERY/SAL_RETURN/INV_TRANSFER/INV_STOCKTAKE/INV_OTHER_IN/INV_OTHER_OUT/INV_COST_ADJ/FIN_RECEIPT/FIN_PAYMENT/FIN_WRITEOFF/FIN_AR_AP_ADJ
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,6,audit_enabled,tinyint(1),NO,,1,"1=开启审核, 0=提交即生效"
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,7,is_system_locked,tinyint(1),NO,,0,1=系统强制审核不可取消
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,8,version,int,NO,,0,乐观锁版本号
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,9,updated_by,bigint,YES,,NULL,最后修改人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_audit_setting,按单据审核开关设置,双边界（tenant_id + book_id）,10,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,4,option_group,varchar(32),NO,,,MARKETING/PURCHASE/SALES/INVENTORY/FINANCE/GENERAL/SECURITY
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,5,option_key,varchar(64),NO,,,"如 costing_method, allow_negative_stock, partial_detail_perm_mode"
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,6,option_value,varchar(512),NO,,,标量或JSON字符串(如可用量因子数组)
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,7,is_frozen,tinyint(1),NO,,0,1=账套启用/填单后锁定只读
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,8,freeze_trigger,varchar(32),NO,,NONE,NONE/AFTER_INIT/AFTER_FIRST_DOC/ALWAYS_LOCKED
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,10,updated_by,bigint,YES,,NULL,最后修改人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_book_option,账套级业务选项,双边界（tenant_id + book_id）,11,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,4,target_category,varchar(16),NO,,,DOCUMENT/MASTER
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,5,target_type,varchar(32),NO,,,如 PUR_RECEIPT / SAL_DELIVERY / SKU / PARTNER / WAREHOUSE
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,6,coding_mode,varchar(16),NO,,AUTO,AUTO/MANUAL/MINIMAL(仅档案极简)
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,7,prefix1_type,varchar(16),NO,,FIXED,FIXED/DATE/DEPT/SALESMAN/EMPTY
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,8,prefix1_val,varchar(16),YES,,NULL,如 PS/SA/ID/SKU
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,9,prefix2_type,varchar(16),NO,,DATE,—
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,10,prefix2_val,varchar(16),YES,,NULL,YYYYMMDD/YYYYMM
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,11,prefix3_type,varchar(16),NO,,EMPTY,—
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,12,prefix3_val,varchar(16),YES,,NULL,—
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,13,seq_length,int,NO,,4,流水位数(3~6)
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,14,seq_start,int,NO,,1,—
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,15,reset_cycle,varchar(16),NO,,DAY,DAY/MONTH/NEVER
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,16,sep_char,varchar(4),NO,,-,无/-/.
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,17,auto_fill_gap,tinyint(1),NO,,0,首版固定0关闭补空号(防回收站恢复撞号)
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,18,version,int,NO,,0,乐观锁版本号
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,19,updated_by,bigint,YES,,NULL,最后修改人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_code_rule,单据与档案编码规则,双边界（tenant_id + book_id）,20,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_code_sequence,编码并发递增序列,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_code_sequence,编码并发递增序列,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_code_sequence,编码并发递增序列,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_code_sequence,编码并发递增序列,双边界（tenant_id + book_id）,4,rule_code,varchar(64),NO,,,{target_category}:{target_type}
+二、系统管理与配置引擎域（System Configuration）,sys_code_sequence,编码并发递增序列,双边界（tenant_id + book_id）,5,period_key,varchar(32),NO,,,如 20261215 / 202612 / ALL
+二、系统管理与配置引擎域（System Configuration）,sys_code_sequence,编码并发递增序列,双边界（tenant_id + book_id）,6,current_val,bigint,NO,,0,—
+二、系统管理与配置引擎域（System Configuration）,sys_code_sequence,编码并发递增序列,双边界（tenant_id + book_id）,7,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,4,entity_type,varchar(32),NO,,,SKU/PARTNER/PROJECT/EMPLOYEE
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,5,field_key,varchar(64),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,6,field_label,varchar(64),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,7,data_type,varchar(16),NO,,,TEXT/DECIMAL/DATE/ENUM
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,8,enum_type_code,varchar(64),YES,,NULL,关联系统枚举类型编码（如 OTHER_IN_REASON）
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,9,default_value,varchar(255),YES,,NULL,默认值(日期支持{TODAY})
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,10,required,tinyint(1),NO,,0,—
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,11,show_in_list,tinyint(1),NO,,1,是否在档案列表展示(1=是)
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,12,searchable,tinyint(1),NO,,0,是否参与关键词/筛选查询(1=是)
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,13,placeholder,varchar(128),YES,,NULL,输入提示文案
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,14,is_used,tinyint(1),NO,,0,1=已产生业务数据禁止删除
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,15,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,16,sort_order,int,NO,,0,显示排序号（升序）
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,17,version,int,NO,,0,乐观锁版本号
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,18,created_by,bigint,YES,,NULL,创建人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,19,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,20,updated_by,bigint,YES,,NULL,最后修改人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_custom_field,档案自定义项元数据(每类<=60),双边界（tenant_id + book_id）,21,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,4,doc_type,varchar(32),NO,,,单据类型编码
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,5,template_version,int,NO,,1,每次保存递增，历史单据按版本/ext_json兼容
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,6,is_active,tinyint(1),NO,,1,—
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,7,memory_config_json,json,YES,,NULL,表头字段记忆与表体汇总设置
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,8,layout_config_json,text,YES,,NULL,布局配置JSON(表头列数/表尾列数/表格密度)
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,9,created_by,bigint,YES,,NULL,创建人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template,单据模板主表(版本化),双边界（tenant_id + book_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,4,template_id,bigint,NO,,,单据模板ID（关联 sys_doc_template.id）
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,5,section,varchar(16),NO,,,HEADER/BODY/FOOTER
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,6,field_key,varchar(64),NO,,,标准列名或 custom_xxx
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,7,base_label,varchar(64),NO,,,系统原始列名
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,8,display_name,varchar(64),NO,,,显示名称
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,9,print_name,varchar(64),NO,,,打印名称
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,10,default_value,varchar(255),YES,,NULL,—
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,11,data_type,varchar(16),NO,,TEXT,TEXT/DECIMAL/DATE/ENUM/REF
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,12,enum_type_code,varchar(64),YES,,NULL,data_type=ENUM时绑定sys_enum_type
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,13,ref_source,varchar(64),YES,,NULL,可展开引用属性的主数据对象(DEPT/EMP/PARTNER/WAREHOUSE/SKU/PROJECT/ACCOUNT)
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,14,parent_field_key,varchar(64),YES,,NULL,由关联(+)展开时的父字段key
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,15,help_tip,varchar(255),YES,,NULL,字段旁问号提示文案
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,16,is_custom,tinyint(1),NO,,0,每单每区<=10个自定义字段
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,17,is_core,tinyint(1),NO,,0,1=核心账务字段禁关显示/禁关必录
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,18,is_system_readonly,tinyint(1),NO,,0,1=系统回写字段禁关只读
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,19,visible,tinyint(1),NO,,1,—
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,20,required,tinyint(1),NO,,0,—
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,21,readonly,tinyint(1),NO,,0,—
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,22,col_width,int,YES,,NULL,表体列宽(px)
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,23,col_span,int,NO,,1,表单区所占栏数(1-4)
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,24,fixed_pos,varchar(16),YES,,NULL,表体列固定位置(LEFT/RIGHT/NONE)
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,25,show_sum,tinyint(1),NO,,0,表体是否合计
+二、系统管理与配置引擎域（System Configuration）,sys_doc_template_field,单据模板字段明细,双边界（tenant_id + book_id）,26,sort_order,int,NO,,0,显示排序号（升序）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_type,枚举类型目录,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_type,枚举类型目录,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_type,枚举类型目录,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_type,枚举类型目录,双边界（tenant_id + book_id）,4,type_code,varchar(64),NO,,,如 PAYMENT_TERM/CUSTOMER_LEVEL/OTHER_IN_REASON/OTHER_OUT_REASON
+二、系统管理与配置引擎域（System Configuration）,sys_enum_type,枚举类型目录,双边界（tenant_id + book_id）,5,type_name,varchar(64),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_enum_type,枚举类型目录,双边界（tenant_id + book_id）,6,is_preset,tinyint(1),NO,,1,—
+二、系统管理与配置引擎域（System Configuration）,sys_enum_type,枚举类型目录,双边界（tenant_id + book_id）,7,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,4,type_code,varchar(64),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,5,item_code,varchar(64),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,6,item_name,varchar(64),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,7,sort_order,int,NO,,0,显示排序号（升序）
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,8,is_preset,tinyint(1),NO,,0,—
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,9,status,varchar(16),NO,,ENABLED,ENABLED/DISABLED
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,10,version,int,NO,,0,乐观锁版本号
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,11,updated_by,bigint,YES,,NULL,最后修改人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_enum_value,枚举值字典,双边界（tenant_id + book_id）,12,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,4,action_type,varchar(16),NO,,,DAY_LOCK/MONTH_LOCK/UNLOCK/INIT_LOCK
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,5,prev_locked_date,date,YES,,NULL,—
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,6,new_locked_date,date,YES,,NULL,—
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,7,auto_cost_adj_count,int,NO,,0,结账自动生成的尾差成本调整单数
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,8,reason,varchar(255),YES,,NULL,UNLOCK时必填>=10字
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,9,operator_id,bigint,NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,10,operator_name,varchar(64),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_period_lock,日结/月结锁账及解锁历史,双边界（tenant_id + book_id）,11,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,打印模板ID(雪花)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,4,doc_type,varchar(32),NO,,,单据类型编码(如 PR/PO/SO/INV_OTHER_IN)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,5,template_name,varchar(64),NO,,,打印模板名称
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,6,paper_type,varchar(24),NO,,A4,A4/A5/HALF_A4/THIRD_A4/RECEIPT_80/CUSTOM
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,7,orientation,varchar(16),NO,,PORTRAIT,"PORTRAIT=纵向, LANDSCAPE=横向"
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,8,paper_width_mm,"decimal(8,2)",NO,,210.00,纸张宽度(mm)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,9,paper_height_mm,"decimal(8,2)",NO,,297.00,纸张高度(mm)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,10,margin_top_mm,"decimal(6,2)",NO,,10.00,上边距(mm)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,11,margin_bottom_mm,"decimal(6,2)",NO,,10.00,下边距(mm)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,12,margin_left_mm,"decimal(6,2)",NO,,10.00,左边距(mm)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,13,margin_right_mm,"decimal(6,2)",NO,,10.00,右边距(mm)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,14,is_default,tinyint(1),NO,,0,是否该单据默认打印模板(1=默认)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,15,is_system,tinyint(1),NO,,0,是否系统预置模板
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,16,design_json,longtext,NO,,,打印排版JSON(标题/表头字段/表体列/页脚签字/水印)
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,17,version,int,NO,,1,模板版本号
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,18,created_by,bigint,YES,,NULL,创建人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,19,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,20,updated_by,bigint,YES,,NULL,最后修改人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_print_template,单据打印模板配置,双边界（tenant_id + book_id）,21,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+二、系统管理与配置引擎域（System Configuration）,sys_tenant_option,租户级系统选项,租户级（tenant_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+二、系统管理与配置引擎域（System Configuration）,sys_tenant_option,租户级系统选项,租户级（tenant_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+二、系统管理与配置引擎域（System Configuration）,sys_tenant_option,租户级系统选项,租户级（tenant_id）,3,option_group,varchar(32),NO,,,SECURITY/GENERAL
+二、系统管理与配置引擎域（System Configuration）,sys_tenant_option,租户级系统选项,租户级（tenant_id）,4,option_key,varchar(64),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_tenant_option,租户级系统选项,租户级（tenant_id）,5,option_value,varchar(255),NO,,,—
+二、系统管理与配置引擎域（System Configuration）,sys_tenant_option,租户级系统选项,租户级（tenant_id）,6,version,int,NO,,0,乐观锁版本号
+二、系统管理与配置引擎域（System Configuration）,sys_tenant_option,租户级系统选项,租户级（tenant_id）,7,updated_by,bigint,YES,,NULL,最后修改人用户ID
+二、系统管理与配置引擎域（System Configuration）,sys_tenant_option,租户级系统选项,租户级（tenant_id）,8,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,4,account_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,5,account_name,varchar(128),NO,,,如 招行对公户/库存现金
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,6,account_type,varchar(16),NO,,,CASH/BANK/ALIPAY/WECHAT/OTHER
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,7,bank_name,varchar(128),YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,8,bank_account_no,varchar(64),YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,9,dept_id,bigint,YES,,NULL,使用部门ID
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,10,default_method_id,bigint,YES,,NULL,默认结算方式ID
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,11,bank_line_no,varchar(64),YES,,NULL,联行号
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,12,remark,varchar(255),YES,,NULL,备注
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,13,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,14,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,15,created_by,bigint,YES,,NULL,创建人用户ID
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,16,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,17,updated_by,bigint,YES,,NULL,最后修改人用户ID
+三、基础档案主数据域（Master Data）,mst_account,现金银行结算账户,双边界（tenant_id + book_id）,18,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,4,brand_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,5,brand_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,6,sort_order,int,NO,,1,显示排序号（升序）
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,7,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,8,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,9,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_brand,品牌档案,双边界（tenant_id + book_id）,10,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,4,parent_id,bigint,NO,,0,上级节点ID（0或NULL表示顶级）
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,5,dept_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,6,dept_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,7,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,8,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,9,created_by,bigint,YES,,NULL,创建人用户ID
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,11,updated_by,bigint,YES,,NULL,最后修改人用户ID
+三、基础档案主数据域（Master Data）,mst_department,部门档案,双边界（tenant_id + book_id）,12,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,4,emp_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,5,emp_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,6,dept_id,bigint,NO,,,部门ID（关联 mst_department.id）
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,7,position,varchar(64),YES,,NULL,职位
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,8,mobile,varchar(20),YES,,NULL,手机号
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,9,is_salesman,tinyint(1),NO,,1,—
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,10,user_type,varchar(32),NO,,标准用户,用户类型(标准用户/普通员工)
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,11,is_authorized,tinyint(1),NO,,0,是否已授权登录
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,12,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,13,ext_json,json,YES,,NULL,模板自定义字段扩展数据（JSON）
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,14,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,15,created_by,bigint,YES,,NULL,创建人用户ID
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,16,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,17,updated_by,bigint,YES,,NULL,最后修改人用户ID
+三、基础档案主数据域（Master Data）,mst_employee,员工档案,双边界（tenant_id + book_id）,18,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,4,expense_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,5,expense_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,6,category_name,varchar(64),NO,,00 未分类,—
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,7,tax_rate,"decimal(6,2)",NO,,0.00,税率(%)
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,8,is_apportion,tinyint(1),NO,,0,是否参与采购费用分摊
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,9,apportion_method,varchar(32),YES,,NULL,分摊方式(BY_AMOUNT/BY_QTY)
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,10,normal_deduct,tinyint(1),NO,,0,普票可抵扣
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,11,remark,varchar(255),YES,,NULL,备注说明
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,12,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,13,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,14,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_expense_type,费用类型档案,双边界（tenant_id + book_id）,15,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,4,income_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,5,income_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,6,category_name,varchar(64),NO,,00 未分类,—
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,7,remark,varchar(255),YES,,NULL,备注说明
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,8,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_income_type,收入类型档案,双边界（tenant_id + book_id）,11,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,4,waybill_type,varchar(32),NO,,菜鸟电子面单,—
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,5,template_name,varchar(64),YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,6,branch_name,varchar(128),NO,,,快递网点
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,7,company_name,varchar(64),NO,,,快递公司
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,8,company_code,varchar(32),NO,,,快递公司代码
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,9,contact_name,varchar(64),YES,,NULL,联系人
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,10,contact_mobile,varchar(32),YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,11,address,varchar(255),YES,,NULL,详细地址
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,12,partner_name,varchar(128),YES,,NULL,对应往来单位
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,13,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,14,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,15,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_logistics_branch,物流快递网点档案,双边界（tenant_id + book_id）,16,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,4,partner_code,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,5,partner_name,varchar(128),NO,,,—
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,6,short_name,varchar(64),YES,,NULL,往来单位简称
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,7,partner_role,varchar(16),NO,,,CUSTOMER/SUPPLIER/BOTH
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,8,category_id,bigint,YES,,NULL,分类ID
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,9,category_name,varchar(64),NO,,00 未分类,客户/供应商分类
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,10,contact_name,varchar(64),YES,,NULL,联系人
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,11,contact_mobile,varchar(20),YES,,NULL,受敏感字段权限脱敏控制
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,12,address,varchar(255),YES,,NULL,详细地址
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,13,longitude,varchar(32),YES,,NULL,位置经度
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,14,latitude,varchar(32),YES,,NULL,位置纬度
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,15,dept_id,bigint,YES,,NULL,分管部门(数据权限)
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,16,salesman_id,bigint,YES,,NULL,分管业务员(数据权限)
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,17,customer_level_enum,varchar(64),YES,,NULL,关联枚举 CUSTOMER_LEVEL
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,18,price_level_enum,varchar(64),YES,,NULL,客户价格等级
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,19,discount_rate,"decimal(6,2)",NO,,100.00,商品折扣(%)
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,20,payment_term_enum,varchar(64),YES,,NULL,关联枚举 PAYMENT_TERM 如 现结/月结
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,21,credit_limit,"decimal(18,2)",NO,,0.00,信用额度(Should预留)
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,22,default_warehouse_id,bigint,YES,,NULL,商城/默认发货仓库
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,23,tax_no,varchar(32),YES,,NULL,纳税人识别号
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,24,remark,varchar(500),YES,,NULL,备注说明
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,25,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,26,ext_json,json,YES,,NULL,模板自定义字段扩展数据（JSON）
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,27,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,28,created_by,bigint,YES,,NULL,创建人用户ID
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,29,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,30,updated_by,bigint,YES,,NULL,最后修改人用户ID
+三、基础档案主数据域（Master Data）,mst_partner,客户/供应商往来单位,双边界（tenant_id + book_id）,31,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,4,partner_role,varchar(16),NO,,,CUSTOMER/SUPPLIER
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,5,parent_id,bigint,NO,,0,上级节点ID（0或NULL表示顶级）
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,6,category_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,7,category_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,8,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_partner_category,往来单位分类,双边界（tenant_id + book_id）,11,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,4,mapping_mode,varchar(32),NO,,PARTNER,"PARTNER=按往来单位+商品, CATEGORY=按往来单位分类+商品"
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,5,partner_id,bigint,YES,,NULL,往来单位ID（关联 mst_partner.id）
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,6,partner_cat_name,varchar(64),YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,7,sku_id,bigint,NO,,,商品ID（关联 mst_sku.id）
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,8,unit_name,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,9,partner_sku_code,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,10,partner_sku_name,varchar(128),YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,11,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_partner_sku_code,往来单位商品编码对照,双边界（tenant_id + book_id）,12,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,4,project_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,5,project_name,varchar(128),NO,,,—
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,6,category_name,varchar(64),NO,,00 未分类,—
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,7,remark,varchar(500),YES,,NULL,备注说明
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,8,ext_json,json,YES,,NULL,档案自定义项扩展数据
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,9,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,10,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,11,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_project,项目档案,双边界（tenant_id + book_id）,12,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,4,parent_code,varchar(32),YES,,NULL,上级地区编码
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,5,region_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,6,region_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,7,is_preset,tinyint(1),NO,,0,—
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,8,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_region,地区档案,双边界（tenant_id + book_id）,11,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,4,method_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,5,method_name,varchar(64),NO,,,现金/银行转账/微信/支付宝
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,6,default_account_id,bigint,YES,,NULL,默认结算账号ID
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,7,remark,varchar(255),YES,,NULL,备注
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,8,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_settlement_method,结算方式,双边界（tenant_id + book_id）,11,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,4,sku_code,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,5,sku_name,varchar(128),NO,,,—
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,6,spec,varchar(128),NO,,,规格型号
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,7,alias_name,varchar(128),YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,8,barcode,varchar(64),YES,,NULL,主条码(一码多物默认不允许)
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,9,category_id,bigint,NO,,,分类ID
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,10,brand_id,bigint,YES,,NULL,品牌ID
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,11,sku_type,varchar(16),NO,,GOODS,"GOODS=实物, SERVICE=劳务"
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,12,costing_method,varchar(32),NO,,MOVING_AVG,计价方式(MOVING_AVG/FIFO/MONTH_AVG)
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,13,base_unit_id,bigint,NO,,,—
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,14,aux_unit_id,bigint,YES,,NULL,二期多单位预留
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,15,aux_convert_rate,"decimal(18,6)",YES,,NULL,二期多单位换算率预留
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,16,aux_unit_name,varchar(32),YES,,NULL,辅助计量单位1
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,17,sale_unit_name,varchar(32),YES,,NULL,销售单位
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,18,ref_purchase_price,"decimal(18,6)",NO,,0.000000,参考进价
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,19,ref_sale_price,"decimal(18,6)",NO,,0.000000,参考零售价
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,20,wholesale_price,"decimal(18,6)",NO,,0.000000,参考批发价
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,21,member_price,"decimal(18,6)",NO,,0.000000,会员价
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,22,ref_cost,"decimal(18,6)",NO,,0.000000,参考成本
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,23,tax_rate,"decimal(8,6)",NO,,0.000000,默认税率(小数)
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,24,default_wh_id,bigint,YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,25,min_stock_qty,"decimal(18,4)",YES,,NULL,安全库存下限(Should预警预留)
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,26,max_stock_qty,"decimal(18,4)",YES,,NULL,安全库存上限(Should预警预留)
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,27,remark,varchar(500),YES,,NULL,备注说明
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,28,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,29,ext_json,json,YES,,NULL,档案自定义项JSON
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,30,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,31,created_by,bigint,YES,,NULL,创建人用户ID
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,32,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,33,updated_by,bigint,YES,,NULL,最后修改人用户ID
+三、基础档案主数据域（Master Data）,mst_sku,商品主数据(SKU),双边界（tenant_id + book_id）,34,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,4,parent_id,bigint,NO,,0,上级节点ID（0或NULL表示顶级）
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,5,category_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,6,category_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,7,sort_order,int,NO,,0,显示排序号（升序）
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,8,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,10,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_sku_category,商品分类,双边界（tenant_id + book_id）,11,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,4,unit_code,varchar(32),YES,,NULL,单位编码(如01/02)
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,5,unit_name,varchar(32),NO,,,如 件/袋/箱/公斤
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,6,decimal_scale,tinyint,NO,,4,数量允许小数位0~4
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,7,match_names,varchar(255),YES,,NULL,计量单位匹配的名称列表
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,8,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,10,created_by,bigint,YES,,NULL,创建人用户ID
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,11,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,12,updated_by,bigint,YES,,NULL,最后修改人用户ID
+三、基础档案主数据域（Master Data）,mst_unit,计量单位,双边界（tenant_id + book_id）,13,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,4,warehouse_code,varchar(32),NO,,,—
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,5,warehouse_name,varchar(64),NO,,,—
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,6,category_name,varchar(64),NO,,00 未分类,仓库分类
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,7,manager_id,bigint,YES,,NULL,—
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,8,address,varchar(255),YES,,NULL,详细地址
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,9,remark,varchar(500),YES,,NULL,仓库备注
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,10,plate_no,varchar(32),YES,,NULL,车牌号码(车销仓)
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,11,load_weight,"decimal(18,2)",YES,,NULL,载重量(吨)
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,12,vehicle_remark,varchar(255),YES,,NULL,车仓说明
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,13,ext_json,json,YES,,NULL,档案自定义项扩展数据
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,14,is_default,tinyint(1),NO,,0,是否默认项（1=是）
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,15,status,varchar(16),NO,,ENABLED,记录状态（ENABLED/DISABLED 或 ACTIVE/DISABLED 等）
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,16,version,int,NO,,0,乐观锁版本号
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,17,created_by,bigint,YES,,NULL,创建人用户ID
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,18,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,19,updated_by,bigint,YES,,NULL,最后修改人用户ID
+三、基础档案主数据域（Master Data）,mst_warehouse,仓库档案,双边界（tenant_id + book_id）,20,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,4,account_id,bigint,NO,,,结算账户ID（关联 mst_account.id）
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,5,init_date,date,YES,,NULL,期初截止日期
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,6,handler_name,varchar(64),YES,,NULL,经手人
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,7,init_balance,"decimal(18,2)",NO,,,必须>=0
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,8,remark,varchar(255),YES,,NULL,备注说明
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,10,created_by,bigint,YES,,NULL,创建人用户ID
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,11,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,12,updated_by,bigint,YES,,NULL,最后修改人用户ID
+四、期初建账初始化域（Opening Initialization）,sys_init_cash,现金银行期初录入表,双边界（tenant_id + book_id）,13,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,4,warehouse_id,bigint,NO,,,仓库ID（关联 mst_warehouse.id）
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,5,sku_id,bigint,NO,,,商品ID（关联 mst_sku.id）
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,6,init_qty,"decimal(18,4)",NO,,,必须>0
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,7,unit_cost,"decimal(18,6)",NO,,,必须>=0
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,8,total_cost,"decimal(18,2)",NO,,,=round2(init_qty*unit_cost)
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,9,remark,varchar(255),YES,,NULL,备注说明
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,10,version,int,NO,,0,乐观锁版本号
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,11,created_by,bigint,YES,,NULL,创建人用户ID
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,12,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,13,updated_by,bigint,YES,,NULL,最后修改人用户ID
+四、期初建账初始化域（Opening Initialization）,sys_init_inventory,库存期初录入表,双边界（tenant_id + book_id）,14,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,4,partner_id,bigint,NO,,,往来单位ID（关联 mst_partner.id）
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,5,direction,varchar(16),NO,,,AR=应收/PRE_AR=预收/AP=应付/PRE_AP=预付
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,6,doc_date,date,YES,,NULL,期初单据日期
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,7,init_amount,"decimal(18,2)",NO,,,必须>0
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,8,other_amount,"decimal(18,2)",NO,,0.00,其他应收/其他应付金额
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,9,pre_amount,"decimal(18,2)",NO,,0.00,预收/预付金额
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,10,written_off_amount,"decimal(18,2)",NO,,0.00,应收/应付核销金额
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,11,pre_written_off_amount,"decimal(18,2)",NO,,0.00,预收/预付核销金额
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,12,remark,varchar(255),YES,,NULL,备注说明
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,13,version,int,NO,,0,乐观锁版本号
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,14,created_by,bigint,YES,,NULL,创建人用户ID
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,15,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,16,updated_by,bigint,YES,,NULL,最后修改人用户ID
+四、期初建账初始化域（Opening Initialization）,sys_init_partner,往来期初录入表,双边界（tenant_id + book_id）,17,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_account_balance,资金账户实时余额,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_account_balance,资金账户实时余额,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_account_balance,资金账户实时余额,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_account_balance,资金账户实时余额,双边界（tenant_id + book_id）,4,account_id,bigint,NO,,,结算账户ID（关联 mst_account.id）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_account_balance,资金账户实时余额,双边界（tenant_id + book_id）,5,balance,"decimal(18,2)",NO,,0.00,—
+五、库存与往来资金核心账本域（Core Ledgers）,fin_account_balance,资金账户实时余额,双边界（tenant_id + book_id）,6,version,int,NO,,0,乐观锁版本号
+五、库存与往来资金核心账本域（Core Ledgers）,fin_account_balance,资金账户实时余额,双边界（tenant_id + book_id）,7,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,4,bill_no,varchar(64),NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,5,bill_type,varchar(8),NO,,,"AR=应收, AP=应付"
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,6,partner_id,bigint,NO,,,往来单位ID（关联 mst_partner.id）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,7,source_doc_type,varchar(32),NO,,,INIT/PUR_RECEIPT/SAL_DELIVERY/FIN_AR_AP_ADJ
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,8,source_doc_id,bigint,NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,9,source_doc_no,varchar(64),NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,10,biz_date,date,NO,,,业务日期（YYYY-MM-DD）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,11,due_date,date,YES,,NULL,—
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,12,original_amount,"decimal(18,2)",NO,,,原始立账额
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,13,return_adj_amount,"decimal(18,2)",NO,,0.00,退货/折让冲减额(负或正按净额算)
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,14,net_amount,"decimal(18,2)",NO,,,单据净额(=original+return_adj)
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,15,written_off_amount,"decimal(18,2)",NO,,0.00,已核销额(<=net_amount)
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,16,unsettled_amount,"decimal(18,2)",NO,,,未核销余额(=net-written_off)
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,17,status,varchar(16),NO,,OPEN,OPEN/PARTIAL/SETTLED
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,18,version,int,NO,,0,乐观锁版本号
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,19,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_ar_ap_bill,应收应付明细立账单,双边界（tenant_id + book_id）,20,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,4,biz_date,date,NO,,,业务日期（YYYY-MM-DD）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,5,account_id,bigint,NO,,,结算账户ID（关联 mst_account.id）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,6,partner_id,bigint,YES,,NULL,往来单位ID（关联 mst_partner.id）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,7,doc_type,varchar(32),NO,,,INIT/FIN_RECEIPT/FIN_PAYMENT
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,8,doc_id,bigint,NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,9,doc_no,varchar(64),NO,,,单据编号
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,10,direction,varchar(8),NO,,,IN/OUT
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,11,amount_delta,"decimal(18,2)",NO,,,流入正/流出负
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,12,after_balance,"decimal(18,2)",NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,13,remark,varchar(255),YES,,NULL,备注说明
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,14,created_by,bigint,NO,,,创建人用户ID
+五、库存与往来资金核心账本域（Core Ledgers）,fin_cash_ledger,不可变现金银行流水(Append-Only),双边界（tenant_id + book_id）,15,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,4,partner_id,bigint,NO,,,往来单位ID（关联 mst_partner.id）
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,5,ar_balance,"decimal(18,2)",NO,,0.00,应收余额
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,6,pre_ar_balance,"decimal(18,2)",NO,,0.00,预收余额
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,7,ap_balance,"decimal(18,2)",NO,,0.00,应付余额
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,8,pre_ap_balance,"decimal(18,2)",NO,,0.00,预付余额
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,9,version,int,NO,,0,乐观锁版本号
+五、库存与往来资金核心账本域（Core Ledgers）,fin_partner_balance,往来单位实时余额,双边界（tenant_id + book_id）,10,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,4,warehouse_id,bigint,NO,,,仓库ID（关联 mst_warehouse.id）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,5,sku_id,bigint,NO,,,商品ID（关联 mst_sku.id）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,6,on_hand_qty,"decimal(18,4)",NO,,0.0000,现存量(禁负)
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,7,total_cost,"decimal(18,2)",NO,,0.00,库存结存成本总额
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,8,avg_unit_cost,"decimal(18,6)",NO,,0.000000,移动加权单位成本
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,9,in_transit_qty,"decimal(18,4)",NO,,0.0000,采购在途量
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,10,reserved_qty,"decimal(18,4)",NO,,0.0000,销售订单占用量
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,11,last_in_unit_cost,"decimal(18,6)",NO,,0.000000,最近一次入库成本(零成本出库兜底)
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,12,cost_abnormal_flag,tinyint(1),NO,,0,1=存在qty=0成本!=0或负结存成本需调整
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,13,version,int,NO,,0,乐观锁版本号
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_balance,库存实时余额与移动加权成本,双边界（tenant_id + book_id）,14,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,4,biz_date,date,NO,,,业务日期（YYYY-MM-DD）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,5,warehouse_id,bigint,NO,,,仓库ID（关联 mst_warehouse.id）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,6,sku_id,bigint,NO,,,商品ID（关联 mst_sku.id）
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,7,doc_type,varchar(32),NO,,,INIT/PUR_RECEIPT/PUR_RETURN/SAL_DELIVERY/SAL_RETURN/INV_TRANSFER_OUT/INV_TRANSFER_IN/INV_OTHER_IN/INV_OTHER_OUT/INV_STOCKTAKE/INV_COST_ADJ
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,8,doc_id,bigint,NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,9,doc_no,varchar(64),NO,,,单据编号
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,10,doc_line_id,bigint,NO,,0,—
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,11,direction,varchar(8),NO,,,IN/OUT/ADJ
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,12,qty_delta,"decimal(18,4)",NO,,,入库正/出库负/成本调整0
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,13,unit_cost,"decimal(18,6)",NO,,,单位成本
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,14,cost_delta,"decimal(18,2)",NO,,,成本变动额(入正/出负)
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,15,after_qty,"decimal(18,4)",NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,16,after_total_cost,"decimal(18,2)",NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,17,after_avg_cost,"decimal(18,6)",NO,,,—
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,18,created_by,bigint,NO,,,创建人用户ID
+五、库存与往来资金核心账本域（Core Ledgers）,inv_stock_ledger,不可变库存成本流水(Append-Only),双边界（tenant_id + book_id）,19,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,4,module_code,varchar(32),NO,,,PURCHASE/SALES/INVENTORY/FINANCE
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,5,doc_type,varchar(32),NO,,,单据类型编码
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,6,doc_id,bigint,NO,,,—
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,7,doc_no,varchar(64),NO,,,单据编号
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,8,biz_date,date,NO,,,业务日期（YYYY-MM-DD）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,9,total_amount,"decimal(18,2)",NO,,0.00,单据总金额
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,10,created_by_name,varchar(64),NO,,,原制单人
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,11,deleted_by,bigint,NO,,,—
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,12,deleted_by_name,varchar(64),NO,,,—
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,13,deleted_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),逻辑删除时间（仅草稿单软删使用）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,doc_recycle_index,单据草稿回收站索引(仅DRAFT),双边界（tenant_id + book_id）,14,expire_at,datetime(3),NO,IDX,,deleted_at + 180天(对齐好生意6个月)
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,4,doc_no,varchar(64),NO,,,单据编号
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,5,biz_date,date,NO,,,业务日期（YYYY-MM-DD）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,6,warehouse_id,bigint,NO,,,仓库ID（关联 mst_warehouse.id）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,7,reason_enum_code,varchar(64),NO,,,枚举 OTHER_IN_REASON 如 赠品/盘盈
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,8,handler_id,bigint,YES,,NULL,经手人
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,9,total_qty,"decimal(18,4)",NO,,0.0000,单据总数量
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,10,total_amount,"decimal(18,2)",NO,,0.00,单据总金额
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,11,status,varchar(16),NO,,DRAFT,DRAFT/PENDING_AUDIT/POSTED/REVERSED
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,12,template_version,int,NO,,1,录单时命中的模板版本号
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,13,remark,varchar(500),YES,,NULL,备注说明
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,14,ext_json,json,YES,,NULL,单据表头自定义字段快照
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,15,submitted_by,bigint,YES,,NULL,提交人用户ID
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,16,submitted_at,datetime(3),YES,,NULL,提交时间（UTC）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,17,posted_by,bigint,YES,,NULL,过账/审核人用户ID
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,18,posted_at,datetime(3),YES,,NULL,过账/审核时间（UTC）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,19,deleted_at,datetime(3),YES,,NULL,仅DRAFT进回收站非空; POSTED强制为NULL
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,20,version,int,NO,,0,乐观锁版本号
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,21,created_by,bigint,NO,,,创建人用户ID
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,22,created_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),创建时间（UTC DATETIME(3)）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,23,updated_by,bigint,YES,,NULL,最后修改人用户ID
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in,其他入库单头,双边界（tenant_id + book_id）,24,updated_at,datetime(3),NO,,CURRENT_TIMESTAMP(3),最后修改时间（UTC DATETIME(3)）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,1,id,bigint,NO,PK,,主键ID（应用层雪花算法生成）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,2,tenant_id,bigint,NO,IDX,,租户ID（多租户硬隔离边界）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,3,book_id,bigint,NO,,,账套ID（多账套业务核算边界）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,4,doc_id,bigint,NO,,,—
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,5,line_no,int,NO,,,表体行号（从1递增）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,6,warehouse_id,bigint,NO,,,支持单仓继承表头或明细仓
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,7,sku_id,bigint,NO,,,商品ID（关联 mst_sku.id）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,8,unit_id,bigint,NO,,,计量单位ID（关联 mst_unit.id）
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,9,qty,"decimal(18,4)",NO,,,数量
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,10,unit_cost,"decimal(18,6)",NO,,,单位成本
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,11,amount,"decimal(18,2)",NO,,,=round2(qty*unit_cost)
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,12,remark,varchar(255),YES,,NULL,备注说明
+六、业务单据与草稿回收站域（Documents & Recycle Bin）,inv_other_in_line,其他入库单明细,双边界（tenant_id + book_id）,13,ext_json,json,YES,,NULL,表体自定义字段快照

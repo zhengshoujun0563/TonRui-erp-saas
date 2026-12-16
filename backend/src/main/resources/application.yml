@@ -10,7 +10,7 @@ server:
 
 spring:
   application:
-    name: tonrui-erp-backend
+    name: shengyitong-erp-backend
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:set_erp}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
     username: ${MYSQL_USER:set_app}
@@ -49,6 +49,8 @@ management:
       exposure:
         include: health,info
 
-tonrui:
+shengyitong:
   demo-seed:
     enabled: ${DEMO_SEED_ENABLED:true}
+  platform:
+    operators: ${PLATFORM_OPERATORS:PLATFORM:platform_admin}

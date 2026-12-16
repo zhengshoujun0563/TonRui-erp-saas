@@ -12,10 +12,10 @@
           生意通已为你接管商品档案、实时库存结存与移动加权成本计算。点击下方按钮即可快速建档或入库过账。
         </p>
         <div class="banner-actions">
-          <el-button type="primary" size="large" @click="router.push('/other-stock-ins')">
+          <el-button type="primary" size="large" @click="router.push('/inventory/other-stock-ins')">
             + 立即新建入库单
           </el-button>
-          <el-button size="large" class="soft-btn" @click="router.push('/skus')">
+          <el-button size="large" class="soft-btn" @click="router.push('/base/skus')">
             管理商品档案
           </el-button>
         </div>
@@ -104,7 +104,7 @@
             <h3>实时库存成本分布</h3>
             <p>按仓库 × 商品实时展示现存数量与移动加权结存成本</p>
           </div>
-          <el-button link type="primary" @click="router.push('/other-stock-ins')">查看明细 →</el-button>
+          <el-button link type="primary" @click="router.push('/inventory/other-stock-ins')">查看明细 →</el-button>
         </div>
 
         <div v-if="stockRows.length === 0" class="empty-visual">
@@ -116,7 +116,7 @@
           </svg>
           <h4>当前还没有库存结存</h4>
           <p>去建一个商品并录入「其他入库单」过账，这里立刻呈现动态成本分布图。</p>
-          <el-button type="primary" @click="router.push('/other-stock-ins')">去录第一张入库单</el-button>
+          <el-button type="primary" @click="router.push('/inventory/other-stock-ins')">去录第一张入库单</el-button>
         </div>
 
         <div v-else class="bar-list">
@@ -155,7 +155,7 @@
             暂无入库单记录，点击右上角「+ 快捷入库开单」即可体验。
           </div>
           <div v-else class="doc-timeline">
-            <div v-for="doc in docs.slice(0, 5)" :key="doc.id" class="doc-row" @click="router.push('/other-stock-ins')">
+            <div v-for="doc in docs.slice(0, 5)" :key="doc.id" class="doc-row" @click="router.push('/inventory/other-stock-ins')">
               <div class="doc-dot" :class="doc.status === 'POSTED' ? 'posted' : 'draft'"></div>
               <div class="doc-main">
                 <div class="doc-no num">{{ doc.docNo }}</div>
@@ -179,18 +179,18 @@
             </div>
           </div>
           <div class="flow-steps">
-            <div class="flow-step done" @click="router.push('/skus')">
+            <div class="flow-step done" @click="router.push('/base/skus')">
               <span class="step-badge">S0</span>
               <div>
                 <strong>商品档案 & 其他入库</strong>
                 <span>已就绪 · 立即体验</span>
               </div>
             </div>
-            <div class="flow-step next">
+            <div class="flow-step done" @click="router.push('/system/options')">
               <span class="step-badge">S1</span>
               <div>
                 <strong>系统管理 & 期初启用</strong>
-                <span>下一站 · 权限/模板/三类期初</span>
+                <span>已就绪 · 权限/模板/三类期初</span>
               </div>
             </div>
             <div class="flow-step">
@@ -216,6 +216,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+
+defineOptions({ name: 'DashboardView' })
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { http, type ApiResponse, type PageResult } from '../api/http'

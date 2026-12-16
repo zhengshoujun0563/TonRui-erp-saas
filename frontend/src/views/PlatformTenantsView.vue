@@ -80,6 +80,8 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+
+defineOptions({ name: 'PlatformTenantsView' })
 import { ElMessage } from 'element-plus'
 import { http, type ApiResponse } from '../api/http'
 
